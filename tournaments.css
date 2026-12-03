@@ -1605,3 +1605,1219 @@
         height: 42px;
     }
 }
+
+/* ========== TOURNAMENT DETAILS MODAL REDESIGN (PHASE 1) ========== */
+#contact-modal {
+    z-index: 9100;
+}
+
+#tourney-modal.modal-overlay {
+    overscroll-behavior: contain;
+}
+
+#tourney-modal:focus {
+    outline: none;
+}
+
+#tourney-modal .td-modal-shell {
+    background: #141219;
+    background-image: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid rgba(229, 216, 184, 0.16);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 700px;
+    max-height: min(88vh, 820px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+    transform: translateY(8px);
+    transition: transform 0.2s var(--ease-smooth);
+}
+
+#tourney-modal.active .td-modal-shell {
+    transform: translateY(0);
+}
+
+/* A. Sticky Modal Header */
+.td-modal-header {
+    flex-shrink: 0;
+    padding: 18px 24px 16px;
+    background: #1C1728;
+    border-bottom: 1px solid rgba(229, 216, 184, 0.12);
+}
+
+.td-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.td-game-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    min-width: 0;
+}
+
+.td-game-icon {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+.td-game-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.td-game-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+    white-space: nowrap;
+}
+
+.td-header-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+#tourney-modal .status-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+}
+
+#tourney-modal .status-live {
+    background: rgba(255, 180, 171, 0.12);
+    color: var(--color-error);
+    border-color: rgba(255, 180, 171, 0.28);
+}
+
+#tourney-modal .status-upcoming {
+    background: rgba(123, 82, 171, 0.14);
+    color: #DAB9FF;
+    border-color: rgba(123, 82, 171, 0.34);
+}
+
+#tourney-modal .status-completed {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.td-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: rgba(13, 11, 18, 0.55);
+    border: 1px solid rgba(229, 216, 184, 0.18);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.td-close-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: rgba(229, 216, 184, 0.08);
+}
+
+.td-close-btn:focus-visible,
+#tourney-modal button:focus-visible,
+#tourney-modal input:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.td-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.22rem, 2.2vw, 1.52rem);
+    font-weight: 700;
+    color: #EDE8F5;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px 0;
+}
+
+.td-title:focus {
+    outline: none;
+}
+
+.td-organizer {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+}
+
+.td-organizer-part {
+    white-space: nowrap;
+}
+
+.td-organizer strong {
+    color: #EDE8F5;
+    font-weight: 600;
+}
+
+/* Single Independent Scrollable Container */
+#tourney-modal .td-modal-scroll-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(229, 216, 184, 0.28) transparent;
+}
+
+#tourney-modal .td-modal-scroll-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+#tourney-modal .td-modal-scroll-body::-webkit-scrollbar-thumb {
+    background: rgba(229, 216, 184, 0.28);
+    border-radius: 3px;
+}
+
+/* Section Rhythm & Headings */
+.td-section + .td-section {
+    padding-top: 16px;
+    border-top: 1px solid rgba(229, 216, 184, 0.08);
+}
+
+.td-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.td-section-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.td-section-icon {
+    color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+.td-section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+    margin: 0;
+}
+
+.td-section-meta {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+}
+
+/* B. Overview: Countdown, Room Info, Description & Compact Specs Grid */
+.td-countdown {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #0D0B12;
+    border: 1px solid rgba(123, 82, 171, 0.28);
+    margin-bottom: 12px;
+}
+
+.td-countdown-label-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #CDC6B9;
+}
+
+.td-inline-icon {
+    color: #DAB9FF;
+    flex-shrink: 0;
+}
+
+.td-countdown-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #DAB9FF;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+}
+
+.td-countdown.is-starting {
+    border-color: rgba(229, 216, 184, 0.3);
+}
+
+.td-countdown.is-starting .td-countdown-val,
+.td-countdown.is-starting .td-inline-icon {
+    color: var(--color-primary);
+}
+
+#tourney-modal .room-card {
+    background: #0D0B12;
+    background-image: none;
+    border: 1px solid rgba(255, 180, 171, 0.28);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+}
+
+#tourney-modal .room-card-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-error);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+}
+
+#tourney-modal .room-fields {
+    gap: 0;
+}
+
+#tourney-modal .room-field {
+    background: transparent;
+    border-radius: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(229, 216, 184, 0.08);
+    flex-wrap: wrap;
+}
+
+#tourney-modal .room-field:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+#tourney-modal .room-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.72rem;
+    min-width: 82px;
+}
+
+#tourney-modal .room-val {
+    font-size: 0.9rem;
+    word-break: break-word;
+}
+
+.td-desc {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.92rem;
+    color: #CDC6B9;
+    line-height: 1.58;
+    margin: 0 0 12px 0;
+}
+
+.td-specs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: rgba(229, 216, 184, 0.08);
+    border: 1px solid rgba(229, 216, 184, 0.12);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.td-spec-cell {
+    background: #0D0B12;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.td-spec-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.67rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.td-spec-val {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #EDE8F5;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.td-spec-val.is-accent {
+    color: var(--color-primary);
+}
+
+.td-spec-val.is-low {
+    color: var(--color-error);
+}
+
+/* C. Tournament Rules (Phase 3 Clean 2-Column Editorial List) */
+.td-rules-list {
+    list-style: none;
+    counter-reset: td-rule-counter;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 28px;
+    align-items: start;
+}
+
+.td-rules-list.is-single {
+    grid-template-columns: 1fr;
+}
+
+.td-rules-list li {
+    counter-increment: td-rule-counter;
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    align-items: baseline;
+    gap: 10px;
+    padding: 4px 0;
+    border: none;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.91rem;
+    color: #CDC6B9;
+    line-height: 1.52;
+}
+
+.td-rules-list li::before {
+    content: counter(td-rule-counter, decimal-leading-zero);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+}
+
+.td-rules-empty {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+/* D. Prize Distribution (Phase 3 Prominent Pool + Aligned Ledger) */
+.td-prize-board {
+    background: #0D0B12;
+    border: 1px solid rgba(229, 216, 184, 0.12);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.td-prize-pool-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    background: #1C1728;
+    border-bottom: 1px solid rgba(229, 216, 184, 0.1);
+    flex-wrap: wrap;
+}
+
+.td-total-pool-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.td-total-pool-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #CDC6B9;
+}
+
+.td-total-pool-sub {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.td-total-pool-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.td-prize-list {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+.td-prize-row {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(229, 216, 184, 0.08);
+}
+
+.td-prize-row:last-child {
+    border-bottom: none;
+}
+
+.td-prize-row.is-first {
+    background: rgba(229, 216, 184, 0.045);
+    box-shadow: inset 2px 0 0 var(--color-primary);
+}
+
+.td-prize-pos {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.td-prize-row.is-first .td-prize-pos {
+    color: var(--color-primary);
+}
+
+.td-prize-rank {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #EDE8F5;
+    min-width: 0;
+}
+
+.td-prize-amount {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #DAB9FF;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.td-prize-row.is-first .td-prize-amount {
+    color: var(--color-primary);
+    font-size: 1rem;
+}
+
+.td-prize-empty {
+    margin: 0;
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+}
+
+/* E. Registration & Support (Phase 2 Structured Selection & Confirmation) */
+#tourney-modal .cta-btn {
+    max-width: none;
+    border-radius: 6px;
+}
+
+#tourney-modal .cta-btn::before {
+    display: none;
+}
+
+#tourney-modal .cta-btn:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.td-reg-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+/* Registration Mode Selector (Two Structured Equal Options) */
+.td-reg-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.td-reg-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 14px;
+    background: #0D0B12;
+    border: 1px solid rgba(229, 216, 184, 0.14);
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.td-reg-option:hover:not(.active) {
+    background: #17141E;
+    border-color: rgba(229, 216, 184, 0.3);
+    color: #EDE8F5;
+}
+
+.td-reg-option.active {
+    background: #1C1728;
+    border-color: var(--color-primary);
+    box-shadow: inset 0 0 0 1px rgba(229, 216, 184, 0.22);
+    color: #EDE8F5;
+}
+
+.td-reg-option-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: none;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.td-reg-option.active .td-reg-option-icon {
+    background: rgba(229, 216, 184, 0.12);
+    color: var(--color-primary);
+}
+
+.td-reg-option-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.td-reg-option-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #CDC6B9;
+    line-height: 1.25;
+}
+
+.td-reg-option.active .td-reg-option-title {
+    color: #FFF4DE;
+}
+
+.td-reg-option-sub {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+.td-reg-radio {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(229, 216, 184, 0.28);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: border-color 0.18s ease;
+}
+
+.td-reg-option.active .td-reg-radio {
+    border-color: var(--color-primary);
+}
+
+.td-reg-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.td-reg-option.active .td-reg-radio::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Registration Details & Confirmation Workspace */
+.td-reg-workspace {
+    background: #0D0B12;
+    border: 1px solid rgba(229, 216, 184, 0.12);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+#tourney-modal .join-panel {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.td-reg-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(229, 216, 184, 0.08);
+}
+
+.td-reg-summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.td-reg-summary-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.67rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+}
+
+.td-reg-summary-val {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #EDE8F5;
+    line-height: 1.3;
+}
+
+.td-reg-summary-val.is-gold {
+    color: var(--color-primary);
+}
+
+/* Team Field Group & Invite Row */
+.td-team-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.td-field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #CDC6B9;
+}
+
+.td-req {
+    color: var(--color-primary);
+}
+
+.td-field-hint {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-muted);
+}
+
+#tourney-modal .team-name-input {
+    background: #141219;
+    border: 1px solid rgba(229, 216, 184, 0.22);
+    border-radius: 6px;
+    padding: 10px 12px;
+    height: 40px;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.92rem;
+    color: #EDE8F5;
+    margin-bottom: 0;
+    cursor: text;
+    transition: border-color 0.18s ease;
+}
+
+#tourney-modal .team-name-input.is-invalid {
+    border-color: var(--color-error);
+}
+
+.td-field-error {
+    display: none;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.78rem;
+    color: var(--color-error);
+    line-height: 1.3;
+}
+
+.td-field-error.is-visible {
+    display: block;
+}
+
+#tourney-modal .invite-section {
+    margin-top: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(229, 216, 184, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.td-invite-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.td-invite-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.td-invite-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #CDC6B9;
+}
+
+.td-invite-desc {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+#tourney-modal .invite-gen-btn {
+    width: auto;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid rgba(229, 216, 184, 0.24);
+    color: var(--color-primary);
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+#tourney-modal .invite-gen-btn:hover {
+    background: rgba(229, 216, 184, 0.08);
+    border-color: var(--color-primary);
+}
+
+#tourney-modal .invite-code-display {
+    background: #141219;
+    border: 1px dashed rgba(229, 216, 184, 0.28);
+    border-radius: 6px;
+    padding: 9px 12px;
+}
+
+/* Confirmation Area Footer */
+.td-confirm-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(229, 216, 184, 0.1);
+}
+
+.td-confirm-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.td-confirm-method-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+}
+
+.td-confirm-method-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #EDE8F5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.td-confirm-btn {
+    width: auto;
+    min-width: 176px;
+    height: 40px;
+    padding: 0 20px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.td-confirm-btn:hover:not(:disabled) {
+    background: #F3EBDD;
+    color: #0D0B12;
+    transform: none;
+    box-shadow: none;
+}
+
+.td-confirm-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Closed / Joined Status Cards */
+#tourney-modal .join-success-msg,
+.td-reg-closed {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0D0B12;
+    border: 1px solid rgba(229, 216, 184, 0.28);
+    color: var(--color-primary);
+    border-radius: 8px;
+    padding: 13px 16px;
+    text-align: left;
+    margin-bottom: 0;
+}
+
+.td-reg-closed {
+    border-color: rgba(143, 135, 157, 0.24);
+    color: var(--text-muted);
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.td-reg-closed-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.td-reg-closed-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #EDE8F5;
+}
+
+.td-reg-closed-sub {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+#tourney-modal .cta-btn.btn-disabled {
+    width: auto;
+    height: 36px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+    margin-bottom: 0;
+}
+
+/* Part 4: Compact Share Action */
+#tourney-modal .td-reg-block {
+    margin-bottom: 0;
+}
+
+#tourney-modal .share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    height: 34px;
+    background: #0D0B12;
+    border: 1px solid rgba(229, 216, 184, 0.18);
+    color: #CDC6B9;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin: 0;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+#tourney-modal .share-btn:hover {
+    background: rgba(229, 216, 184, 0.08);
+    border-color: rgba(229, 216, 184, 0.34);
+    color: #EDE8F5;
+}
+
+#tourney-modal .share-btn.is-copied {
+    background: rgba(229, 216, 184, 0.1);
+    border-color: rgba(229, 216, 184, 0.38);
+    color: var(--color-primary);
+}
+
+/* Part 3: Organizer & Support Section */
+#tourney-modal .modal-help-section {
+    margin: 0;
+    padding: 0;
+    background: #0D0B12;
+    background-image: none;
+    border: 1px solid rgba(229, 216, 184, 0.12);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.td-support-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: rgba(229, 216, 184, 0.08);
+    border-bottom: 1px solid rgba(229, 216, 184, 0.1);
+}
+
+.td-support-cell {
+    background: #0D0B12;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.td-support-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.67rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.td-support-val {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #EDE8F5;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.td-support-val.is-host {
+    color: var(--color-primary);
+}
+
+.td-support-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 16px;
+}
+
+.td-support-note {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin: 0;
+}
+
+#tourney-modal .modal-contact-admin-btn {
+    width: auto;
+    min-width: 196px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid rgba(229, 216, 184, 0.34);
+    color: var(--color-primary);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+#tourney-modal .modal-contact-admin-btn:hover {
+    background: rgba(229, 216, 184, 0.1);
+    border-color: var(--color-primary);
+    color: #FFF4DE;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 720px) {
+    .td-specs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .td-rules-list {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 540px) {
+    #tourney-modal.modal-overlay {
+        padding: 12px;
+    }
+
+    #tourney-modal .td-modal-shell {
+        max-height: 92vh;
+        border-radius: 10px;
+    }
+
+    .td-modal-header {
+        padding: 16px 18px 14px;
+    }
+
+    #tourney-modal .td-modal-scroll-body {
+        padding: 16px 18px 20px;
+        gap: 16px;
+    }
+
+    .td-section + .td-section {
+        padding-top: 16px;
+    }
+
+    .td-modal-header .td-header-top {
+        align-items: flex-start;
+    }
+
+    .td-reg-selector {
+        grid-template-columns: 1fr;
+    }
+
+    .td-reg-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .td-confirm-bar,
+    .td-support-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .td-support-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .td-confirm-btn,
+    #tourney-modal .modal-contact-admin-btn {
+        width: 100%;
+    }
+
+    #tourney-modal .cta-btn.btn-disabled {
+        width: 100%;
+    }
+}
+
+@media (max-width: 340px) {
+    .td-specs-grid,
+    .td-reg-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #tourney-modal,
+    #tourney-modal .td-modal-shell,
+    #tourney-modal .td-close-btn,
+    .td-reg-option,
+    .td-reg-option-icon,
+    .td-reg-radio,
+    .td-reg-radio::after,
+    .td-confirm-btn,
+    #tourney-modal .team-name-input,
+    #tourney-modal .share-btn,
+    #tourney-modal .invite-gen-btn,
+    #tourney-modal .modal-contact-admin-btn {
+        transition: none !important;
+    }
+}

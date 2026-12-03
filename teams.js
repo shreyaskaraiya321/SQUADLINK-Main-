@@ -129,23 +129,6 @@ function toast(msg, type='info') {
   setTimeout(() => el.remove(), 3200);
 }
 
-// ========== SCROLL PROGRESS ==========
-const scrollIndicator = document.querySelector('.scroll-indicator');
-const progressRing = document.querySelector('.progress-ring');
-const percentText = document.querySelector('.scroll-percentage');
-const circ = 2 * Math.PI * 27;
-progressRing.style.strokeDasharray = circ;
-progressRing.style.strokeDashoffset = circ;
-window.addEventListener('scroll', () => {
-  const pct = Math.round((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100) || 0;
-  progressRing.style.strokeDashoffset = circ - (pct / 100) * circ;
-  percentText.textContent = pct + '%';
-  scrollIndicator.classList.toggle('visible', window.scrollY > 50);
-  percentText.classList.toggle('past-half', pct >= 50);
-});
-scrollIndicator.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-
 // ========== NAV AUTH ==========
 function checkDailyLogin(user) {
   if (!user) return user;
@@ -234,21 +217,38 @@ function animCounter(el, target) {
 }
 
 // ========== TABS ==========
+function activateTeamsTab(tab) {
+  if (!tab) return;
+  document.querySelectorAll('.teams-tab').forEach(t => {
+    const active = t === tab;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', active ? 'true' : 'false');
+    t.setAttribute('tabindex', active ? '0' : '-1');
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-content-' + tab.dataset.tab)?.classList.add('active');
+  if (tab.dataset.tab === 'find') renderPlayers();
+  if (tab.dataset.tab === 'invites') renderInvites();
+  if (tab.dataset.tab === 'myteams') renderMyTeams();
+  if (tab.dataset.tab === 'leaderboard') renderLeaderboard();
+}
+
 function initTabs() {
-  document.querySelectorAll('.teams-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.teams-tab').forEach(t => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-      document.getElementById('tab-content-' + tab.dataset.tab)?.classList.add('active');
-      if (tab.dataset.tab === 'find') renderPlayers();
-      if (tab.dataset.tab === 'invites') renderInvites();
-      if (tab.dataset.tab === 'myteams') renderMyTeams();
-      if (tab.dataset.tab === 'leaderboard') renderLeaderboard();
+  const tabs = [...document.querySelectorAll('.teams-tab')];
+  tabs.forEach((tab, idx) => {
+    tab.setAttribute('tabindex', tab.classList.contains('active') ? '0' : '-1');
+    tab.addEventListener('click', () => activateTeamsTab(tab));
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        tabs[nextIdx].focus();
+        activateTeamsTab(tabs[nextIdx]);
+      }
     });
   });
 }
@@ -394,8 +394,8 @@ function renderTeams(filter = {}) {
   // Search filter
   if (filter.search) {
     const q = filter.search.toLowerCase();
-    teams = teams.filter(t => 
-      (t.name + ' ' + t.game + ' ' + t.region + ' ' + (t.requiredRoles || []).join(' ')).toLowerCase().includes(q)
+    teams = teams.filter(t =>
+      (t.name + ' ' + t.game + ' ' + (t.region || '') + ' ' + (t.description || '') + ' ' + (t.requiredRoles || []).join(' ')).toLowerCase().includes(q)
     );
   }
 
@@ -411,7 +411,11 @@ function renderTeams(filter = {}) {
 
   // Rank filter
   if (filter.rank) {
-    teams = teams.filter(t => t.rankRequirement === filter.rank);
+    if (filter.rank === 'Any') {
+      teams = teams.filter(t => !t.rankRequirement || t.rankRequirement === 'Any' || t.rankRequirement === 'Any Rank');
+    } else {
+      teams = teams.filter(t => t.rankRequirement === filter.rank);
+    }
   }
 
   // Recruitment status filter
@@ -444,30 +448,45 @@ function renderTeams(filter = {}) {
   empty?.classList.add('hidden');
 
   teams.forEach(team => {
-    const wr = team.stats && team.stats.matchesPlayed ? Math.round((team.stats.wins / team.stats.matchesPlayed) * 100) : 0;
-    const isRecruiting = Boolean(team.requiredRoles && team.requiredRoles.length > 0);
+    const hasStats = Boolean(team.stats && typeof team.stats.matchesPlayed === 'number');
+    const matchesVal = hasStats ? team.stats.matchesPlayed : '—';
+    const winsVal = hasStats && typeof team.stats.wins === 'number' ? team.stats.wins : '—';
+    const wrVal = hasStats && team.stats.matchesPlayed > 0 && typeof team.stats.wins === 'number'
+      ? `${Math.round((team.stats.wins / team.stats.matchesPlayed) * 100)}%`
+      : '—';
+
+    const roles = Array.isArray(team.requiredRoles) ? team.requiredRoles : [];
+    const isRecruiting = roles.length > 0;
+    const isPrivate = team.privacy === 'private';
+    const memberCount = Array.isArray(team.members) && team.members.length > 0 ? team.members.length : null;
+    const memberText = memberCount !== null ? `${memberCount} player${memberCount !== 1 ? 's' : ''}` : 'Roster info unavailable';
+    const regionText = team.region ? escapeHtml(team.region) : 'Unspecified';
+    const rankText = team.rankRequirement
+      ? (team.rankRequirement === 'Any' ? 'Any Rank' : escapeHtml(team.rankRequirement))
+      : 'Any Rank';
+    const descText = team.description ? team.description.trim() : '';
+    const joinBtnText = isPrivate ? 'Request to Join' : 'Join Team';
+
+    const visibleRoles = roles.slice(0, 4);
+    const extraRolesCount = roles.length - visibleRoles.length;
+    const rolesHtml = isRecruiting
+      ? visibleRoles.map(r => `<span class="role-pill">${escapeHtml(r)}</span>`).join('') +
+        (extraRolesCount > 0 ? `<span class="role-pill role-pill-extra" title="${escapeHtml(roles.slice(4).join(', '))}">+${extraRolesCount}</span>` : '')
+      : `<span class="role-none-text">No open roles listed</span>`;
+
     const card = document.createElement('div');
     card.className = 'team-card';
-    
-    // Clean initials avatar or uploaded logo (never random emojis)
-    const logoHtml = (team.logoData && (team.logoData.startsWith('data:') || team.logoData.startsWith('http')))
-      ? `<img src="${team.logoData}" alt="${team.name}">`
-      : `<span class="team-initials">${getInitials(team.name)}</span>`;
-
-    const isPrivate = team.privacy === 'private';
-    const memberCount = team.members ? team.members.length : 1;
-    const joinBtnText = isPrivate ? 'Request to Join' : 'Join Team';
 
     card.innerHTML = `
       <div class="team-card-body">
         <div class="team-card-header">
-          <div class="team-card-logo">${logoHtml}</div>
+          <div class="team-card-logo">${renderTeamLogoHtml(team, team.name)}</div>
           <div class="team-card-info">
-            <h3 class="team-card-name" title="${team.name}">${team.name}</h3>
+            <h3 class="team-card-name" title="${escapeHtml(team.name)}">${escapeHtml(team.name || 'Unnamed Squad')}</h3>
             <div class="team-card-sub">
-              <span class="team-card-game">${team.game}</span>
-              <span class="team-card-bullet">•</span>
-              <span class="team-card-members">${memberCount} player${memberCount !== 1 ? 's' : ''}</span>
+              <span class="team-card-game">${escapeHtml(team.game || 'Esports')}</span>
+              <span class="team-card-bullet" aria-hidden="true">·</span>
+              <span class="team-card-members">${escapeHtml(memberText)}</span>
             </div>
           </div>
           <div class="team-card-badge-wrap">
@@ -478,49 +497,47 @@ function renderTeams(filter = {}) {
         </div>
 
         <div class="team-card-meta">
-          <div class="team-meta-pill" title="Region: ${team.region}">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
-            <span>${team.region}</span>
+          <div class="team-meta-pill" title="Region: ${regionText}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+            <span>${regionText}</span>
           </div>
-          <div class="team-meta-pill rank-pill" title="Required Rank: ${team.rankRequirement || 'Any Rank'}">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <span>${team.rankRequirement || 'Any Rank'}</span>
+          <div class="team-meta-pill rank-pill" title="Competitive Rank: ${rankText}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>${rankText}</span>
           </div>
           <div class="team-meta-pill access-pill ${isPrivate ? 'private' : 'public'}" title="Visibility: ${isPrivate ? 'Private' : 'Public'}">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="${isPrivate ? 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z' : 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z'}"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${isPrivate ? 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z' : 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z'}"/></svg>
             <span>${isPrivate ? 'Private' : 'Public'}</span>
           </div>
         </div>
 
         <div class="team-card-stats">
           <div class="tc-stat">
-            <span class="tc-stat-val">${team.stats ? team.stats.matchesPlayed : 0}</span>
+            <span class="tc-stat-val">${matchesVal}</span>
             <span class="tc-stat-label">Matches</span>
           </div>
-          <div class="tc-stat-divider"></div>
+          <div class="tc-stat-divider" aria-hidden="true"></div>
           <div class="tc-stat">
-            <span class="tc-stat-val">${team.stats ? team.stats.wins : 0}</span>
+            <span class="tc-stat-val">${winsVal}</span>
             <span class="tc-stat-label">Wins</span>
           </div>
-          <div class="tc-stat-divider"></div>
+          <div class="tc-stat-divider" aria-hidden="true"></div>
           <div class="tc-stat">
-            <span class="tc-stat-val">${wr}%</span>
+            <span class="tc-stat-val">${wrVal}</span>
             <span class="tc-stat-label">Win Rate</span>
           </div>
         </div>
 
+        ${descText ? `<p class="team-card-desc">${escapeHtml(descText)}</p>` : ''}
+
         <div class="team-card-roles-section">
-          <span class="roles-label">Roles Needed</span>
-          <div class="team-card-roles">
-            ${isRecruiting 
-              ? team.requiredRoles.map(r => `<span class="role-pill">${r}</span>`).join('') 
-              : `<span class="role-none-text">No active role openings</span>`}
-          </div>
+          <span class="roles-label">Preferred Roles</span>
+          <div class="team-card-roles">${rolesHtml}</div>
         </div>
 
         <div class="team-card-footer">
-          <button type="button" class="cta-btn secondary-btn view-team-btn" data-id="${team.id}">View Details</button>
-          <button type="button" class="cta-btn primary-btn join-team-btn" data-id="${team.id}">${joinBtnText}</button>
+          <button type="button" class="cta-btn secondary-btn view-team-btn" data-id="${escapeHtml(team.id)}">View</button>
+          <button type="button" class="cta-btn primary-btn join-team-btn" data-id="${escapeHtml(team.id)}">${joinBtnText}</button>
         </div>
       </div>`;
 
@@ -593,9 +610,12 @@ function renderMyTeams() {
       ? (memberRole ? `Leader · ${memberRole}` : 'Leader')
       : (memberRole ? `Member · ${memberRole}` : 'Member');
 
-    const matches = team.stats?.matchesPlayed || 0;
-    const wins = team.stats?.wins || 0;
-    const wr = matches ? Math.round((wins / matches) * 100) : 0;
+    const hasStats = Boolean(team.stats && typeof team.stats.matchesPlayed === 'number');
+    const matches = hasStats ? team.stats.matchesPlayed : '—';
+    const wins = team.stats && typeof team.stats.wins === 'number' ? team.stats.wins : '—';
+    const wr = hasStats && matches > 0 && typeof wins === 'number'
+      ? `${Math.round((wins / matches) * 100)}%`
+      : '—';
     const memberCount = team.members ? team.members.length : 1;
     const isRecruiting = Boolean(team.requiredRoles && team.requiredRoles.length > 0);
 
@@ -610,7 +630,7 @@ function renderMyTeams() {
           <h3 class="myteam-name" title="${escapeHtml(team.name)}">${escapeHtml(team.name)}</h3>
           <div class="myteam-sub">
             <span class="team-card-game">${escapeHtml(team.game || 'Unspecified')}</span>
-            <span class="team-card-bullet">•</span>
+            <span class="team-card-bullet">&middot;</span>
             <span class="team-card-members">${memberCount} player${memberCount !== 1 ? 's' : ''}</span>
           </div>
         </div>
@@ -624,7 +644,7 @@ function renderMyTeams() {
 
       <div class="myteam-meta-row">
         <span class="team-meta-pill" title="Team Rank Requirement">${escapeHtml(team.rankRequirement || 'Any Rank')}</span>
-        <span class="team-meta-pill" title="Region">${escapeHtml(team.region || 'Global')}</span>
+        <span class="team-meta-pill" title="Region">${escapeHtml(team.region || 'Unspecified')}</span>
         <span class="team-meta-pill" title="Squad Level">Lvl ${team.level || 1}</span>
       </div>
 
@@ -640,8 +660,8 @@ function renderMyTeams() {
         </div>
         <div class="tc-stat-divider"></div>
         <div class="tc-stat">
-          <span class="tc-stat-val">${wr}%</span>
-          <span class="tc-stat-label">Win %</span>
+          <span class="tc-stat-val">${wr}</span>
+          <span class="tc-stat-label">Win Rate</span>
         </div>
       </div>
 
@@ -2689,6 +2709,10 @@ function triggerCurrentFilters() {
   if (searchClear) {
     searchClear.classList.toggle('is-hidden', !filters.search);
   }
+  ['filter-game', 'filter-region', 'filter-rank', 'filter-status', 'filter-visibility'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel) sel.classList.toggle('is-filtered', Boolean(sel.value));
+  });
   updateActiveFilterBadges(filters);
   renderTeams(filters);
 }
@@ -2709,6 +2733,7 @@ function initFilters() {
   const searchClear = document.getElementById('browse-search-clear');
   const resetBtn = document.getElementById('browse-reset-filters');
   const clearAllLink = document.getElementById('browse-clear-all-link');
+  const emptyResetBtn = document.getElementById('browse-empty-reset');
 
   if (searchInput) {
     searchInput.addEventListener('input', () => {
@@ -2730,6 +2755,7 @@ function initFilters() {
   });
 
   if (resetBtn) resetBtn.addEventListener('click', resetBrowseFilters);
+  if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetBrowseFilters);
   if (clearAllLink) clearAllLink.addEventListener('click', (e) => {
     e.preventDefault();
     resetBrowseFilters();

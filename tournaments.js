@@ -583,22 +583,79 @@ function renderHistory() {
 }
 
 // ========== MODAL LOGIC ==========
+function escapeTourneyHtml(str) {
+    if (!str && str !== 0) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function parseRuleItems(rulesText) {
+    if (!rulesText) return [];
+    return String(rulesText)
+        .split(/\r?\n/)
+        .map(line => line.replace(/^[\s•\-*\p{Extended_Pictographic}\uFE0F\u200D]+/gu, '').trim())
+        .filter(Boolean);
+}
+
+let _lastFocusedBeforeTourneyModal = null;
+
 window.openModal = function (id) {
     const t = tournamentsData.find(x => x.id === id);
     if (!t) return;
 
     const modal = document.getElementById('tourney-modal');
+    const header = document.getElementById('td-modal-header');
     const body = document.getElementById('modal-body');
+    if (!modal || !header || !body) return;
 
-    // Prize distribution HTML
-    const prizeHtml = t.prizeDistribution.map(p =>
-        `<div class="prize-row">
-            <span class="prize-rank">${p.rank}</span>
-            <span class="prize-amount">₹${p.amount.toLocaleString()}</span>
-        </div>`
-    ).join('');
+    if (!modal.classList.contains('active') && document.activeElement instanceof HTMLElement) {
+        _lastFocusedBeforeTourneyModal = document.activeElement;
+    }
 
-    // Room info for live
+    // A. Fixed Modal Header
+    header.innerHTML = `
+        <div class="td-header-top">
+            <div class="td-game-pill">
+                ${icons[t.game] ? `<span class="td-game-icon" aria-hidden="true">${icons[t.game]}</span>` : ''}
+                <span class="td-game-name">${escapeTourneyHtml(t.game)}</span>
+            </div>
+            <div class="td-header-right">
+                <div class="td-status-wrap">${getStatusBadge(t.status)}</div>
+                <button type="button" class="td-close-btn" id="td-close-btn" onclick="closeModal()" aria-label="Close tournament details">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <h2 class="td-title" id="td-tourney-title" tabindex="-1">${escapeTourneyHtml(t.name)}</h2>
+        <p class="td-organizer">
+            <span class="td-organizer-part">Organized by <strong>${escapeTourneyHtml(t.organizer)}</strong></span>
+        </p>
+    `;
+
+    // B. Overview Helpers
+    let countdownHtml = '';
+    if (t.status === 'upcoming') {
+        countdownHtml = `
+            <div class="td-countdown" id="modal-countdown">
+                <span class="td-countdown-label-wrap">
+                    <svg class="td-inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span id="modal-countdown-label">Starts in</span>
+                </span>
+                <span class="td-countdown-val" id="modal-countdown-val">Loading...</span>
+            </div>
+        `;
+    }
+
     let roomHtml = '';
     if (t.status === 'live' && t.roomId) {
         roomHtml = `
@@ -607,139 +664,333 @@ window.openModal = function (id) {
             <div class="room-fields">
                 <div class="room-field">
                     <span class="room-label">Room ID</span>
-                    <span class="room-val" id="room-id-val">${t.roomId}</span>
-                    <button class="copy-btn" onclick="copyText('${t.roomId}', 'room-id-val')">Copy</button>
+                    <span class="room-val" id="room-id-val">${escapeTourneyHtml(t.roomId)}</span>
+                    <button class="copy-btn" onclick="copyText('${escapeTourneyHtml(t.roomId)}', 'room-id-val')">Copy</button>
                 </div>
                 <div class="room-field">
                     <span class="room-label">Password</span>
-                    <span class="room-val" id="room-pwd-val">${t.roomPassword}</span>
-                    <button class="copy-btn" onclick="copyText('${t.roomPassword}', 'room-pwd-val')">Copy</button>
+                    <span class="room-val" id="room-pwd-val">${escapeTourneyHtml(t.roomPassword)}</span>
+                    <button class="copy-btn" onclick="copyText('${escapeTourneyHtml(t.roomPassword)}', 'room-pwd-val')">Copy</button>
                 </div>
                 <div class="room-field">
                     <span class="room-label">Host</span>
-                    <span class="room-val">${t.hostName}</span>
+                    <span class="room-val">${escapeTourneyHtml(t.hostName)}</span>
                 </div>
                 <div class="room-field">
                     <span class="room-label">Status</span>
-                    <span class="room-val" style="color:var(--color-error);">${t.matchStatus}</span>
+                    <span class="room-val" style="color:var(--color-error);">${escapeTourneyHtml(t.matchStatus)}</span>
                 </div>
             </div>
         </div>`;
     }
 
-    // Countdown for upcoming
-    let countdownHtml = '';
-    if (t.status === 'upcoming') {
-        countdownHtml = `<div class="modal-countdown" id="modal-countdown">Loading...</div>`;
-    }
+    const slotsLeft = Math.max(0, t.slots - t.joined);
+    const scheduleLabel = t.startTime
+        ? new Date(t.startTime).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+        : 'To be announced';
+    const overviewHtml = `
+        <section class="td-section td-overview-section" aria-label="Tournament Overview">
+            <div class="td-section-head">
+                <h3 class="td-section-title">Tournament Overview</h3>
+            </div>
+            ${countdownHtml}
+            ${roomHtml}
+            <p class="td-desc">${escapeTourneyHtml(t.description).replace(/\n/g, '<br>')}</p>
+            <div class="td-specs-grid">
+                <div class="td-spec-cell">
+                    <span class="td-spec-label">Team Size</span>
+                    <span class="td-spec-val">${t.teamSize}v${t.teamSize}</span>
+                </div>
+                <div class="td-spec-cell">
+                    <span class="td-spec-label">Game Mode</span>
+                    <span class="td-spec-val">${escapeTourneyHtml(t.mode)}</span>
+                </div>
+                <div class="td-spec-cell">
+                    <span class="td-spec-label">Map</span>
+                    <span class="td-spec-val">${escapeTourneyHtml(t.map)}</span>
+                </div>
+                <div class="td-spec-cell">
+                    <span class="td-spec-label">Entry Fee</span>
+                    <span class="td-spec-val">${t.entry === 0 ? 'Free' : '₹' + t.entry}</span>
+                </div>
+                <div class="td-spec-cell">
+                    <span class="td-spec-label">Available Slots</span>
+                    <span class="td-spec-val ${slotsLeft <= 3 ? 'is-low' : 'is-accent'}">${slotsLeft} / ${t.slots}</span>
+                </div>
+                <div class="td-spec-cell">
+                    <span class="td-spec-label">Schedule</span>
+                    <span class="td-spec-val">${escapeTourneyHtml(scheduleLabel)}</span>
+                </div>
+            </div>
+        </section>
+    `;
 
-    // Join controls
+    // C. Tournament Rules (Part 1: Clean Scannable Layout)
+    const ruleItems = parseRuleItems(t.rules);
+    const rulesListHtml = ruleItems.length
+        ? `<ol class="td-rules-list${ruleItems.length === 1 ? ' is-single' : ''}">${ruleItems.map(r => `<li>${escapeTourneyHtml(r)}</li>`).join('')}</ol>`
+        : `<p class="td-rules-empty">Standard Squadlink fair-play rules apply.</p>`;
+
+    const rulesHtml = `
+        <section class="td-section td-rules-section" aria-label="Tournament Rules">
+            <div class="td-section-head">
+                <h3 class="td-section-title">Tournament Rules</h3>
+                <span class="td-section-meta">${ruleItems.length} rule${ruleItems.length === 1 ? '' : 's'}</span>
+            </div>
+            ${rulesListHtml}
+        </section>
+    `;
+
+    // D. Prize Distribution (Part 2: Prominent Total Pool + Aligned Placement Ledger)
+    const prizeList = Array.isArray(t.prizeDistribution) ? t.prizeDistribution : [];
+    const prizeRowsHtml = prizeList.length
+        ? `<div class="td-prize-list">${prizeList.map((p, idx) => `
+            <div class="td-prize-row ${idx === 0 ? 'is-first' : ''}">
+                <span class="td-prize-pos">#${idx + 1}</span>
+                <span class="td-prize-rank">${escapeTourneyHtml(p.rank)}</span>
+                <span class="td-prize-amount">₹${Number(p.amount || 0).toLocaleString()}</span>
+            </div>
+        `).join('')}</div>`
+        : `<p class="td-prize-empty">Prize breakdown will be announced by the organizer.</p>`;
+
+    const prizeHtml = `
+        <section class="td-section td-prize-section" aria-label="Prize Distribution">
+            <div class="td-section-head">
+                <h3 class="td-section-title">Prize Distribution</h3>
+            </div>
+            <div class="td-prize-board">
+                <div class="td-prize-pool-bar">
+                    <div class="td-total-pool-copy">
+                        <span class="td-total-pool-label">Total Prize Pool</span>
+                        <span class="td-total-pool-sub">${prizeList.length ? `${prizeList.length} paid placement${prizeList.length === 1 ? '' : 's'}` : 'Guaranteed tournament pool'}</span>
+                    </div>
+                    <span class="td-total-pool-val">₹${Number(t.prize || 0).toLocaleString()}</span>
+                </div>
+                ${prizeRowsHtml}
+            </div>
+        </section>
+    `;
+
+    // E. Registration and Support (Phase 2 Structured Selection & Confirmation)
+    const soloTabIcon = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+    const teamTabIcon = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`;
+    const shareIcon = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>`;
+    const joinedCheckIcon = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9 12l2 2 4-4"></path></svg>`;
+    const entryFeeLabel = t.entry === 0 ? 'Free' : `₹${t.entry.toLocaleString()}`;
+    const entryConfirmLabel = t.entry === 0 ? 'Free entry' : `₹${t.entry.toLocaleString()} entry`;
+
     let joinHtml = '';
     if (t.status !== 'completed') {
         if (userJoinedTournaments.has(t.id)) {
-            joinHtml = `<div class="join-success-msg">✔ You have joined this tournament!</div>`;
+            joinHtml = `
+            <div class="td-reg-block">
+                <div class="join-success-msg">
+                    ${joinedCheckIcon}
+                    <div class="td-reg-closed-copy">
+                        <span class="td-reg-closed-title">Registration Confirmed</span>
+                        <span class="td-reg-closed-sub">You are registered for this tournament (${escapeTourneyHtml(t.mode)}).</span>
+                    </div>
+                </div>
+            </div>`;
         } else if (t.joined >= t.slots) {
-            joinHtml = `<button class="cta-btn primary-btn btn-large btn-disabled" disabled>Tournament Full</button>`;
+            joinHtml = `
+            <div class="td-reg-block">
+                <div class="td-reg-closed">
+                    <div class="td-reg-closed-copy">
+                        <span class="td-reg-closed-title">Registration Closed</span>
+                        <span class="td-reg-closed-sub">All ${t.slots} tournament slots are currently filled.</span>
+                    </div>
+                    <button type="button" class="cta-btn primary-btn btn-disabled" disabled>Tournament Full</button>
+                </div>
+            </div>`;
         } else {
             joinHtml = `
-            <div class="join-system">
-                <div class="join-tabs">
-                    <button class="join-tab-btn active" id="solo-tab" onclick="switchJoinTab('solo')">👤 Join Solo</button>
-                    <button class="join-tab-btn" id="team-tab" onclick="switchJoinTab('team')">👥 Join as Team</button>
+            <div class="td-reg-block join-system">
+                <div class="td-reg-selector join-tabs" role="group" aria-label="Registration Method">
+                    <button type="button" class="td-reg-option join-tab-btn active" id="solo-tab" aria-pressed="true" onclick="switchJoinTab('solo')">
+                        <span class="td-reg-option-icon">${soloTabIcon}</span>
+                        <span class="td-reg-option-text">
+                            <span class="td-reg-option-title">Join Solo</span>
+                            <span class="td-reg-option-sub">Individual player entry</span>
+                        </span>
+                        <span class="td-reg-radio" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="td-reg-option join-tab-btn" id="team-tab" aria-pressed="false" onclick="switchJoinTab('team')">
+                        <span class="td-reg-option-icon">${teamTabIcon}</span>
+                        <span class="td-reg-option-text">
+                            <span class="td-reg-option-title">Join as Team</span>
+                            <span class="td-reg-option-sub">${t.teamSize}v${t.teamSize} squad roster</span>
+                        </span>
+                        <span class="td-reg-radio" aria-hidden="true"></span>
+                    </button>
                 </div>
-                <div id="solo-panel" class="join-panel">
-                    <button class="cta-btn primary-btn btn-large" onclick="confirmJoin(${t.id})">Confirm Solo Join</button>
-                </div>
-                <div id="team-panel" class="join-panel" style="display:none;">
-                    <input type="text" class="team-name-input" id="team-name-input" placeholder="Enter your team name..." />
-                    <button class="cta-btn primary-btn btn-large" onclick="joinAsTeam(${t.id})">Join as Team</button>
-                    <div class="invite-section">
-                        <div class="invite-code-display" id="invite-code-display" style="display:none;">
-                            <span class="invite-label">Invite Code:</span>
-                            <span class="invite-code" id="invite-code-val">—</span>
-                            <button class="copy-btn" onclick="copyInviteCode()">Copy Link</button>
+
+                <div class="td-reg-workspace">
+                    <div id="solo-panel" class="join-panel">
+                        <div class="td-reg-summary-grid">
+                            <div class="td-reg-summary-item">
+                                <span class="td-reg-summary-label">Entry Mode</span>
+                                <span class="td-reg-summary-val">Individual · ${escapeTourneyHtml(t.mode)}</span>
+                            </div>
+                            <div class="td-reg-summary-item">
+                                <span class="td-reg-summary-label">Entry Fee</span>
+                                <span class="td-reg-summary-val is-gold">${entryFeeLabel}</span>
+                            </div>
+                            <div class="td-reg-summary-item">
+                                <span class="td-reg-summary-label">Availability</span>
+                                <span class="td-reg-summary-val">${slotsLeft} of ${t.slots} slots left</span>
+                            </div>
                         </div>
-                        <button class="invite-gen-btn" id="gen-invite-btn" onclick="generateInviteCode(${t.id})">Generate Invite Code</button>
+                        <div class="td-confirm-bar">
+                            <div class="td-confirm-meta">
+                                <span class="td-confirm-method-label">Selected Registration</span>
+                                <span class="td-confirm-method-val">Solo Player · ${entryConfirmLabel}</span>
+                            </div>
+                            <button type="button" class="cta-btn primary-btn td-confirm-btn" onclick="confirmJoin(${t.id})">Confirm Solo Join</button>
+                        </div>
+                    </div>
+
+                    <div id="team-panel" class="join-panel" style="display:none;">
+                        <div class="td-team-field">
+                            <label for="team-name-input" class="td-field-label">
+                                <span>Team Name <span class="td-req" aria-hidden="true">*</span></span>
+                                <span class="td-field-hint">${t.teamSize}v${t.teamSize} · ${slotsLeft} slot${slotsLeft === 1 ? '' : 's'} open</span>
+                            </label>
+                            <input type="text" class="team-name-input" id="team-name-input" aria-label="Team name" aria-describedby="td-team-error" placeholder="Enter your team name..." />
+                            <span class="td-field-error" id="td-team-error" role="alert"></span>
+                        </div>
+
+                        <div class="invite-section">
+                            <div class="td-invite-header">
+                                <div class="td-invite-copy">
+                                    <span class="td-invite-title">Squad Invite Link</span>
+                                    <span class="td-invite-desc">Optional code for your roster teammates.</span>
+                                </div>
+                                <button type="button" class="invite-gen-btn" id="gen-invite-btn" onclick="generateInviteCode(${t.id})">Generate Invite Code</button>
+                            </div>
+                            <div class="invite-code-display" id="invite-code-display" style="display:none;">
+                                <span class="invite-label">Invite Code:</span>
+                                <span class="invite-code" id="invite-code-val">—</span>
+                                <button type="button" class="copy-btn" onclick="copyInviteCode()">Copy Link</button>
+                            </div>
+                        </div>
+
+                        <div class="td-confirm-bar">
+                            <div class="td-confirm-meta">
+                                <span class="td-confirm-method-label">Selected Registration</span>
+                                <span class="td-confirm-method-val" id="td-team-confirm-summary" data-base="Team (${t.teamSize}v${t.teamSize}) · ${entryConfirmLabel}">Team (${t.teamSize}v${t.teamSize}) · ${entryConfirmLabel}</span>
+                            </div>
+                            <button type="button" class="cta-btn primary-btn td-confirm-btn" onclick="joinAsTeam(${t.id})">Confirm Team Join</button>
+                        </div>
                     </div>
                 </div>
             </div>`;
         }
     } else {
-        joinHtml = `<button class="cta-btn primary-btn btn-large btn-disabled" disabled>Tournament Ended</button>`;
+        joinHtml = `
+        <div class="td-reg-block">
+            <div class="td-reg-closed">
+                <div class="td-reg-closed-copy">
+                    <span class="td-reg-closed-title">Tournament Completed</span>
+                    <span class="td-reg-closed-sub">Registration for this event has closed.</span>
+                </div>
+                <button type="button" class="cta-btn primary-btn btn-disabled" disabled>Tournament Ended</button>
+            </div>
+        </div>`;
     }
 
-    // Share button
-    const shareHtml = `<button class="share-btn" onclick="shareTournament(${t.id})">🔗 Share Tournament</button>`;
+    const shareHtml = `<button type="button" class="share-btn" id="tourney-share-btn" onclick="shareTournament(${t.id})">${shareIcon}<span>Share Tournament</span></button>`;
 
-    body.innerHTML = `
-        <div class="modal-top">
-            <div class="modal-game-tag">${icons[t.game] ? `<span class="modal-icon">${icons[t.game]}</span>` : ''} ${t.game}</div>
-            <div class="modal-status">${getStatusBadge(t.status)}</div>
-        </div>
-        <h2 class="modal-tourney-name">${t.name}</h2>
-        <p class="modal-organizer">Organized by <strong>${t.organizer}</strong></p>
-        ${countdownHtml}
-        ${roomHtml}
-        <div class="modal-desc">${t.description.replace(/\n/g, '<br>')}</div>
-        <div class="modal-meta-grid">
-            <div class="modal-meta-item"><span class="meta-label">Team Size</span><span class="meta-val">${t.teamSize}v${t.teamSize}</span></div>
-            <div class="modal-meta-item"><span class="meta-label">Mode</span><span class="meta-val">${t.mode}</span></div>
-            <div class="modal-meta-item"><span class="meta-label">Map</span><span class="meta-val">${t.map}</span></div>
-            <div class="modal-meta-item"><span class="meta-label">Entry Fee</span><span class="meta-val">${t.entry === 0 ? 'Free' : '₹' + t.entry}</span></div>
-            <div class="modal-meta-item"><span class="meta-label">Slots Left</span><span class="meta-val" style="color:${t.slots - t.joined <= 3 ? 'var(--color-error)' : 'var(--color-primary)'};">${t.slots - t.joined}</span></div>
-            <div class="modal-meta-item"><span class="meta-label">Host</span><span class="meta-val">${t.hostName}</span></div>
-        </div>
-        <div class="modal-rules">
-            <h4>📜 Rules</h4>
-            <p>${t.rules.replace(/\n/g, '<br>')}</p>
-        </div>
-        <div class="prize-section">
-            <h4>Prize Pool — <span style="color:var(--color-secondary)">₹${t.prize.toLocaleString()}</span></h4>
-            <div class="prize-list">${prizeHtml}</div>
-        </div>
-
-        <!-- Need Help with This Tournament Section -->
-        <div class="modal-help-section">
-            <div class="modal-help-header">
-                <div class="modal-help-title-wrap">
-                    <svg class="modal-help-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                    <h4 class="modal-help-title">Need Help With This Tournament?</h4>
+    const actionHtml = `
+        <section class="td-section td-action-section" aria-label="Tournament Registration">
+            <div class="td-section-head">
+                <h3 class="td-section-title">Registration</h3>
+                ${shareHtml}
+            </div>
+            ${joinHtml}
+        </section>
+        <section class="td-section td-support-section" aria-label="Organizer and Support">
+            <div class="td-section-head">
+                <h3 class="td-section-title">Organizer &amp; Support</h3>
+            </div>
+            <div class="modal-help-section">
+                <div class="td-support-grid">
+                    <div class="td-support-cell">
+                        <span class="td-support-label">Tournament Organizer</span>
+                        <span class="td-support-val">${escapeTourneyHtml(t.organizer)}</span>
+                    </div>
+                    <div class="td-support-cell">
+                        <span class="td-support-label">Assigned Host</span>
+                        <span class="td-support-val is-host">${escapeTourneyHtml(t.hostName)}</span>
+                    </div>
                 </div>
-                <span class="modal-help-host-badge">${t.hostName}</span>
+                <div class="td-support-footer">
+                    <p class="td-support-note">Questions about rules, match timings, or disputes? Contact the assigned host.</p>
+                    <button type="button" class="modal-contact-admin-btn" onclick="openContactModal(${t.id})">
+                        <span class="contact-btn-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </span>
+                        <span>Contact Tournament Admin</span>
+                    </button>
+                </div>
             </div>
-            <p class="modal-help-text">Have questions about registration, rules, match timings or anything else? Contact the tournament organizer directly.</p>
-            <div class="modal-help-host-info">
-                <span>Organizer: <strong>${t.organizer}</strong></span>
-                <span>Assigned Host: <strong class="modal-help-host-name">${t.hostName}</strong></span>
-            </div>
-            <button type="button" class="modal-contact-admin-btn" onclick="openContactModal(${t.id})">
-                <span class="contact-btn-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                </span>
-                <span>Contact Tournament Admin</span>
-            </button>
-        </div>
-
-        ${joinHtml}
-        ${shareHtml}
+        </section>
     `;
+
+    body.innerHTML = overviewHtml + rulesHtml + prizeHtml + actionHtml;
+    body.scrollTop = 0;
+
+    const teamNameField = document.getElementById('team-name-input');
+    if (teamNameField) {
+        teamNameField.addEventListener('input', () => {
+            teamNameField.classList.remove('is-invalid');
+            const errEl = document.getElementById('td-team-error');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.remove('is-visible');
+            }
+            const summaryEl = document.getElementById('td-team-confirm-summary');
+            if (summaryEl) {
+                const typed = teamNameField.value.trim();
+                const base = summaryEl.dataset.base || '';
+                summaryEl.textContent = typed ? `${typed} · ${base}` : base;
+            }
+        });
+    }
 
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
 
+    requestAnimationFrame(() => {
+        const titleEl = document.getElementById('td-tourney-title');
+        const closeBtn = document.getElementById('td-close-btn');
+        if (titleEl) {
+            titleEl.focus({ preventScroll: true });
+        } else if (closeBtn) {
+            closeBtn.focus({ preventScroll: true });
+        }
+    });
+
     // Start modal countdown
     if (t.status === 'upcoming') {
         if (modalCountdownInterval) clearInterval(modalCountdownInterval);
-        const el = document.getElementById('modal-countdown');
+        const cdBox = document.getElementById('modal-countdown');
+        const cdLabel = document.getElementById('modal-countdown-label');
+        const cdVal = document.getElementById('modal-countdown-val');
         const update = () => {
             const rem = t.startTime - Date.now();
-            if (el) el.textContent = rem <= 0 ? '<svg class="filter-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg> Starting soon!' : '⏱ Starts in: ' + formatTime(rem);
+            if (!cdVal) return;
+            if (rem <= 0) {
+                if (cdLabel) cdLabel.textContent = 'Status';
+                cdVal.textContent = 'Starting soon';
+                cdBox?.classList.add('is-starting');
+            } else {
+                if (cdLabel) cdLabel.textContent = 'Starts in';
+                cdVal.textContent = formatTime(rem);
+                cdBox?.classList.remove('is-starting');
+            }
         };
         update();
         modalCountdownInterval = setInterval(update, 1000);
@@ -748,9 +999,23 @@ window.openModal = function (id) {
 
 window.closeModal = function () {
     const modal = document.getElementById('tourney-modal');
+    if (!modal || !modal.classList.contains('active')) return;
     modal.classList.remove('active');
-    document.body.style.overflow = '';
+
+    const contactModal = document.getElementById('contact-modal');
+    const bracketModal = document.getElementById('bracket-modal');
+    const otherOpen = (contactModal && contactModal.classList.contains('active')) ||
+                      (bracketModal && bracketModal.classList.contains('active'));
+    if (!otherOpen) {
+        document.body.style.overflow = '';
+    }
     if (modalCountdownInterval) { clearInterval(modalCountdownInterval); modalCountdownInterval = null; }
+
+    const toRestore = _lastFocusedBeforeTourneyModal;
+    _lastFocusedBeforeTourneyModal = null;
+    if (!otherOpen && toRestore && document.contains(toRestore) && typeof toRestore.focus === 'function') {
+        requestAnimationFrame(() => toRestore.focus({ preventScroll: true }));
+    }
 };
 
 window.switchJoinTab = function (tab) {
@@ -758,16 +1023,22 @@ window.switchJoinTab = function (tab) {
     const teamPanel = document.getElementById('team-panel');
     const soloBtn = document.getElementById('solo-tab');
     const teamBtn = document.getElementById('team-tab');
+    if (!soloPanel || !teamPanel || !soloBtn || !teamBtn) return;
+
     if (tab === 'solo') {
         soloPanel.style.display = '';
         teamPanel.style.display = 'none';
         soloBtn.classList.add('active');
         teamBtn.classList.remove('active');
+        soloBtn.setAttribute('aria-pressed', 'true');
+        teamBtn.setAttribute('aria-pressed', 'false');
     } else {
         soloPanel.style.display = 'none';
         teamPanel.style.display = '';
         teamBtn.classList.add('active');
         soloBtn.classList.remove('active');
+        teamBtn.setAttribute('aria-pressed', 'true');
+        soloBtn.setAttribute('aria-pressed', 'false');
     }
 };
 
@@ -778,20 +1049,32 @@ window.confirmJoin = function (id) {
     userJoinedTournaments.add(id);
     filterAndRender();
     closeModal();
-    showToast(`✔ You joined "${t.name}" solo!`);
+    showToast(`You joined "${t.name}" solo.`);
 };
 
 window.joinAsTeam = function (id) {
     const t = tournamentsData.find(x => x.id === id);
     if (!t || t.joined >= t.slots) return;
     const nameInput = document.getElementById('team-name-input');
+    const errEl = document.getElementById('td-team-error');
     const teamName = nameInput ? nameInput.value.trim() : 'My Team';
-    if (!teamName) { showToast('⚠ Please enter a team name!'); return; }
+    if (!teamName) {
+        if (nameInput) {
+            nameInput.classList.add('is-invalid');
+            nameInput.focus();
+        }
+        if (errEl) {
+            errEl.textContent = 'Please enter a team name before confirming.';
+            errEl.classList.add('is-visible');
+        }
+        showToast('Please enter a team name.');
+        return;
+    }
     t.joined++;
     userJoinedTournaments.add(id);
     filterAndRender();
     closeModal();
-    showToast(`✔ Team "${teamName}" joined "${t.name}"!`);
+    showToast(`Team "${teamName}" joined "${t.name}".`);
 };
 
 window.generateInviteCode = function (id) {
@@ -801,21 +1084,21 @@ window.generateInviteCode = function (id) {
     const btn = document.getElementById('gen-invite-btn');
     if (display) display.style.display = 'flex';
     if (val) val.textContent = code;
-    if (btn) btn.textContent = '🔄 Regenerate';
+    if (btn) btn.textContent = 'Regenerate Code';
     window._lastInviteCode = code;
 };
 
 window.copyInviteCode = function () {
     const code = window._lastInviteCode || '';
     const link = `https://squadlink.gg/join?code=${code}`;
-    navigator.clipboard.writeText(link).then(() => showToast('✔ Invite link copied!')).catch(() => {
+    navigator.clipboard.writeText(link).then(() => showToast('Invite link copied.')).catch(() => {
         showToast(`Link: ${link}`);
     });
 };
 
 window.copyText = function (text, elId) {
     navigator.clipboard.writeText(text).then(() => {
-        showToast('✔ Copied: ' + text);
+        showToast('Copied: ' + text);
         const el = document.getElementById(elId);
         if (el) { el.style.color = 'var(--color-primary)'; setTimeout(() => { el.style.color = ''; }, 1500); }
     }).catch(() => showToast('Copied: ' + text));
@@ -823,8 +1106,28 @@ window.copyText = function (text, elId) {
 
 window.shareTournament = function (id) {
     const t = tournamentsData.find(x => x.id === id);
+    if (!t) return;
     const url = `https://squadlink.gg/tournaments/${id}`;
-    navigator.clipboard.writeText(url).then(() => showToast(`🔗 Link copied: ${t.name}`)).catch(() => showToast('🔗 Share: ' + url));
+    const btn = document.getElementById('tourney-share-btn');
+    const markCopied = () => {
+        if (!btn) return;
+        const originalHtml = btn.dataset.origHtml || btn.innerHTML;
+        btn.dataset.origHtml = originalHtml;
+        btn.classList.add('is-copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9 12l2 2 4-4"></path></svg><span>Link Copied</span>`;
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => {
+            btn.classList.remove('is-copied');
+            btn.innerHTML = originalHtml;
+        }, 1800);
+    };
+    navigator.clipboard.writeText(url).then(() => {
+        markCopied();
+        showToast(`Link copied: ${t.name}`);
+    }).catch(() => {
+        markCopied();
+        showToast('Share: ' + url);
+    });
 };
 
 // ========== BRACKET MODAL ==========
@@ -969,12 +1272,43 @@ if (contactModalOverlay) {
     });
 }
 
-// ESC key
+// ESC key closes topmost active modal; Tab stays trapped inside active tournament modal
 document.addEventListener('keydown', e => {
+    const contactModal = document.getElementById('contact-modal');
+    const bracketModal = document.getElementById('bracket-modal');
+    const tourneyModal = document.getElementById('tourney-modal');
+    const contactActive = contactModal && contactModal.classList.contains('active');
+    const bracketActive = bracketModal && bracketModal.classList.contains('active');
+
     if (e.key === 'Escape') {
-        closeModal();
-        closeBracket();
-        closeContactModal();
+        if (contactActive) {
+            closeContactModal();
+        } else if (bracketActive) {
+            closeBracket();
+        } else {
+            closeModal();
+        }
+        return;
+    }
+
+    if (e.key === 'Tab' && !contactActive && !bracketActive && tourneyModal && tourneyModal.classList.contains('active')) {
+        const focusables = [...tourneyModal.querySelectorAll(
+            'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        )].filter(el => el.offsetParent !== null);
+
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (e.shiftKey) {
+            if (document.activeElement === first || !tourneyModal.contains(document.activeElement) || document.activeElement.getAttribute('tabindex') === '-1') {
+                e.preventDefault();
+                last.focus();
+            }
+        } else if (document.activeElement === last || !tourneyModal.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+        }
     }
 });
 

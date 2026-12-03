@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="SL.css">
-    <link rel="stylesheet" href="tournaments.css">
+    <link rel="stylesheet" href="tournaments.css?v=20261203d">
 </head>
 
 <body>
@@ -114,11 +114,13 @@
     </main>
 
     <!-- ===== TOURNAMENT DETAILS MODAL ===== -->
-    <div class="modal-overlay" id="tourney-modal">
-        <div class="modal-glass">
-            <button class="modal-close-btn" onclick="closeModal()">✕</button>
-            <div class="modal-body" id="modal-body">
-                <!-- Rendered via JS -->
+    <div class="modal-overlay" id="tourney-modal" role="dialog" aria-modal="true" aria-labelledby="td-tourney-title" tabindex="-1">
+        <div class="modal-glass td-modal-shell">
+            <div class="td-modal-header" id="td-modal-header">
+                <!-- Fixed header rendered dynamically via JS -->
+            </div>
+            <div class="modal-body td-modal-scroll-body" id="modal-body">
+                <!-- Scrollable sections B-E rendered dynamically via JS -->
             </div>
         </div>
     </div>
@@ -157,7 +159,7 @@
     </footer>
 
     <script src="script.js"></script>
-    <script src="tournaments.js"></script>
+    <script src="tournaments.js?v=20261203d"></script>
 </body>
 
 </html>

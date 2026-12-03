@@ -9,28 +9,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="SL.css">
-    <link rel="stylesheet" href="teams.css">
+    <link rel="stylesheet" href="SL.css?v=20261203b">
+    <link rel="stylesheet" href="teams.css?v=20261203b">
 </head>
 
 <body>
-                
-    <!-- Scroll Progress Indicator -->
-    <div class="scroll-indicator">
-        <svg width="60" height="60">
-            <circle class="progress-bg" cx="30" cy="30" r="27" />
-            <circle class="progress-ring" cx="30" cy="30" r="27" />
-            <defs>
-                <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="var(--color-primary)" />
-                    <stop offset="100%" stop-color="var(--color-secondary)" />
-                </linearGradient>
-            </defs>
-        </svg>
-        <div class="center-circle">
-            <span class="scroll-percentage">0%</span>
-        </div>
-    </div>
 
     <!-- Navigation -->
     <header class="navbar">
@@ -65,42 +48,41 @@
         </div>
     </header>
 
-    <!-- Teams Hero Section -->
-    <section class="teams-hero">
-        <div class="teams-hero-bg">
-            <div class="th-grid"></div>
-            <div class="th-orb th-orb-1"></div>
-            <div class="th-orb th-orb-2"></div>
-        </div>
-        <div class="teams-hero-content">
-            <div class="teams-hero-badge">TEAM MANAGEMENT PLATFORM</div>
-            <h1 class="teams-hero-title">Build Your <span class="th-gradient">Squad</span></h1>
-            <p class="teams-hero-subtitle">Find teammates, forge teams, and dominate the competition. Your journey to the top starts with the right squad.</p>
-            <div class="teams-hero-stats">
-                <div class="th-stat">
-                    <span class="th-stat-num" data-val="1240">0</span>
-                    <span class="th-stat-label">Active Teams</span>
+    <!-- Teams Page Header -->
+    <section class="teams-hero" aria-label="Teams Overview Header">
+        <div class="teams-container">
+            <div class="teams-header-row">
+                <div class="teams-hero-content">
+                    <span class="teams-hero-eyebrow">Squadlink Directory &amp; Matchmaking</span>
+                    <h1 class="teams-hero-title">Teams &amp; <span class="th-gradient">Squads</span></h1>
+                    <p class="teams-hero-subtitle">Discover active rosters, manage your squads, and connect with compatible teammates.</p>
+                    <div class="teams-hero-stats" aria-label="Platform Activity Summary">
+                        <div class="th-stat">
+                            <span class="th-stat-num" data-val="1240">0</span>
+                            <span class="th-stat-label">Active Teams</span>
+                        </div>
+                        <span class="th-stat-divider" aria-hidden="true"></span>
+                        <div class="th-stat">
+                            <span class="th-stat-num" data-val="8500">0</span>
+                            <span class="th-stat-label">Players Online</span>
+                        </div>
+                        <span class="th-stat-divider" aria-hidden="true"></span>
+                        <div class="th-stat">
+                            <span class="th-stat-num" data-val="320">0</span>
+                            <span class="th-stat-label">Matches Today</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="th-stat-divider"></div>
-                <div class="th-stat">
-                    <span class="th-stat-num" data-val="8500">0</span>
-                    <span class="th-stat-label">Players Online</span>
+                <div class="teams-hero-actions">
+                    <button type="button" class="cta-btn primary-btn" id="hero-create-team-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                        <span>Create Team</span>
+                    </button>
+                    <button type="button" class="cta-btn secondary-btn" id="hero-edit-profile-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        <span>Edit Profile</span>
+                    </button>
                 </div>
-                <div class="th-stat-divider"></div>
-                <div class="th-stat">
-                    <span class="th-stat-num" data-val="320">0</span>
-                    <span class="th-stat-label">Matches Today</span>
-                </div>
-            </div>
-            <div class="teams-hero-actions">
-                <button type="button" class="cta-btn primary-btn" id="hero-create-team-btn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                    Create Team
-                </button>
-                <button type="button" class="cta-btn secondary-btn" id="hero-edit-profile-btn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                    Edit Profile
-                </button>
             </div>
         </div>
     </section>
@@ -112,26 +94,26 @@
             <!-- Tab Bar -->
             <div class="teams-tab-bar" role="tablist" aria-label="Teams Navigation">
                 <button type="button" class="teams-tab active" data-tab="browse" id="tab-browse" role="tab" aria-selected="true" aria-controls="tab-content-browse">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
-                    Browse Teams
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+                    <span>Browse Teams</span>
                     <span class="tab-badge" id="tab-browse-badge">0</span>
                 </button>
                 <button type="button" class="teams-tab" data-tab="myteams" id="tab-myteams" role="tab" aria-selected="false" aria-controls="tab-content-myteams">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-                    My Teams
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    <span>My Teams</span>
                     <span class="tab-badge" id="tab-myteams-badge">0</span>
                 </button>
                 <button type="button" class="teams-tab" data-tab="find" id="tab-find" role="tab" aria-selected="false" aria-controls="tab-content-find">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                    Find Teammates
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    <span>Find Teammates</span>
                 </button>
                 <button type="button" class="teams-tab" data-tab="leaderboard" id="tab-leaderboard" role="tab" aria-selected="false" aria-controls="tab-content-leaderboard">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11V3H8v6H2v12h20V11h-6zm-6-6h4v14h-4V5zm-6 6h4v8H4v-8zm16 8h-4v-6h4v6z"/></svg>
-                    Leaderboard
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11V3H8v6H2v12h20V11h-6zm-6-6h4v14h-4V5zm-6 6h4v8H4v-8zm16 8h-4v-6h4v6z"/></svg>
+                    <span>Leaderboard</span>
                 </button>
                 <button type="button" class="teams-tab" data-tab="invites" id="tab-invites" role="tab" aria-selected="false" aria-controls="tab-content-invites">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                    Invites
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                    <span>Invitations</span>
                     <span class="tab-badge tab-badge-alert is-hidden" id="tab-invites-badge">0</span>
                 </button>
             </div>
@@ -166,8 +148,11 @@
                                 <option value="">All Ranks</option>
                                 <option value="Any">Any Rank</option>
                                 <option value="Bronze+">Bronze+</option>
+                                <option value="Silver+">Silver+</option>
                                 <option value="Gold+">Gold+</option>
+                                <option value="Platinum+">Platinum+</option>
                                 <option value="Diamond+">Diamond+</option>
+                                <option value="Immortal+">Immortal+</option>
                                 <option value="Conqueror">Conqueror</option>
                             </select>
                             <select id="filter-status" class="filter-select" aria-label="Filter by Recruitment Status">
@@ -220,7 +205,7 @@
                     <div class="autofill-results" id="autofill-results"></div>
                 </div>
 
-                <div class="teams-grid" id="teams-grid">
+                <div class="teams-grid" id="teams-grid" aria-live="polite">
                     <!-- Team cards injected here by JS -->
                 </div>
                 <div class="empty-state hidden" id="browse-empty">
@@ -232,7 +217,10 @@
                     </div>
                     <h3>No Teams Found</h3>
                     <p>Try adjusting your search or filter criteria, or create a new squad.</p>
-                    <button type="button" class="cta-btn primary-btn" id="browse-create-btn">Create First Team</button>
+                    <div class="empty-actions">
+                        <button type="button" class="cta-btn secondary-btn" id="browse-empty-reset">Reset Filters</button>
+                        <button type="button" class="cta-btn primary-btn" id="browse-create-btn">Create First Team</button>
+                    </div>
                 </div>
             </div>
 
@@ -544,7 +532,7 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <a href="SL.html" class="footer-logo">
+                <a href="SL.html" class="footer-logo" aria-label="Squadlink Home">
                     <img src="squadlink_logo.png" alt="Squadlink" class="footer-logo-img">
                 </a>
                 <p class="copyright">© 2025 Squadlink. All rights reserved.</p>
@@ -1101,7 +1089,7 @@
     <!-- Toast Notification -->
     <div class="toast-container" id="toast-container"></div>
 
-    <script src="teams.js"></script>
+    <script src="teams.js?v=20261203b"></script>
 </body>
 
 </html>
