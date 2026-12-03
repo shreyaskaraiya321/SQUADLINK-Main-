@@ -1,11 +1,27 @@
 /* ========== TEAMS PAGE — EXTENDED STYLES ========== */
 /* Extends SL.css design system: Imperial Obsidian, Champagne Gold, Amethyst Violet */
 
+/* Accessible keyboard focus indicators across Teams */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.search-bar-wrap input:focus-visible {
+    outline: none;
+}
+
 /* ========== NAVIGATION & NOTIFICATIONS ========== */
 .navbar .nav-logo {
     text-decoration: none;
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .navbar .nav-logo-img {
@@ -18,7 +34,127 @@
 .navbar .nav-actions {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.navbar .join-btn {
+    height: 40px;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.navbar .join-btn:hover {
+    transform: none;
+    background: #F3EBDD;
+    box-shadow: 0 4px 14px rgba(229, 216, 184, 0.22);
+}
+
+#nav-join-btn.is-authed {
+    padding: 5px 12px;
+    height: auto;
+    min-height: 38px;
+    background: rgba(20, 17, 29, 0.88);
+    border: 1px solid rgba(229, 216, 184, 0.28);
+    color: #EDE8F5;
+}
+
+#nav-join-btn.is-authed:hover {
+    background: rgba(28, 23, 40, 0.96);
+    border-color: rgba(229, 216, 184, 0.45);
+    box-shadow: none;
+}
+
+.nav-user-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.nav-user-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.nav-user-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--color-primary);
+    flex-shrink: 0;
+}
+
+.nav-user-name {
+    font-weight: 700;
+    font-size: 0.82rem;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-user-lvl {
+    background: rgba(229, 216, 184, 0.16);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+.nav-user-xp-track {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    height: 3px;
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+}
+
+.nav-user-xp-fill {
+    height: 100%;
+    background: var(--color-primary);
+}
+
+.nav-logout-btn {
+    height: 38px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    text-shadow: none;
+}
+
+.footer {
+    border-top: 1px solid rgba(229, 216, 184, 0.14);
+    border-image: none;
+}
+
+.footer::before {
+    display: none;
+    animation: none;
+    box-shadow: none;
+}
+
+.footer-logo-img {
+    height: 52px;
+    width: auto;
+    object-fit: contain;
+    display: block;
 }
 
 .notifications-wrapper {
@@ -186,19 +322,16 @@ body.modal-open {
 .teams-hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .th-grid {
     position: absolute; inset: 0;
-    background-image: linear-gradient(rgba(229, 216, 184, 0.05) 1px, transparent 1px),
-                      linear-gradient(90deg, rgba(229, 216, 184, 0.05) 1px, transparent 1px);
+    background-image: linear-gradient(rgba(229, 216, 184, 0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(229, 216, 184, 0.04) 1px, transparent 1px);
     background-size: 40px 40px;
-    animation: gridScroll 25s linear infinite;
 }
-@keyframes gridScroll { from { background-position: 0 0; } to { background-position: 40px 40px; } }
 .th-orb {
-    position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.25;
-    animation: orbFloat 8s ease-in-out infinite;
+    position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.14;
     pointer-events: none;
 }
 .th-orb-1 { width: 450px; height: 450px; background: var(--color-primary); top: -120px; left: -100px; }
-.th-orb-2 { width: 400px; height: 400px; background: var(--color-secondary); bottom: -100px; right: -80px; animation-delay: -4s; }
+.th-orb-2 { width: 400px; height: 400px; background: var(--color-secondary); bottom: -100px; right: -80px; }
 .teams-hero-content { position: relative; z-index: 10; max-width: 860px; margin: 0 auto; }
 .teams-hero-badge {
     display: inline-block;
@@ -308,15 +441,18 @@ body.modal-open {
 /* Section Headings */
 .section-heading {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.5rem;
+    font-size: 1.45rem;
     font-weight: 700;
     color: #EDE8F5;
     letter-spacing: -0.01em;
     margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 .section-sub {
     font-family: 'Hanken Grotesk', sans-serif;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--text-muted);
     line-height: 1.5;
 }
@@ -498,10 +634,12 @@ body.modal-open {
     color: var(--text-primary);
 }
 
-.filter-btn {
+.filter-btn,
+.filter-reset-btn {
     height: 42px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     background: #141219;
     border: 1px solid rgba(229, 216, 184, 0.16);
@@ -512,10 +650,12 @@ body.modal-open {
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
-.filter-btn:hover {
+.filter-btn:hover,
+.filter-reset-btn:hover {
     border-color: var(--color-primary);
     color: var(--color-primary);
     background: rgba(229, 216, 184, 0.05);
@@ -1107,24 +1247,6 @@ body.modal-open {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-}
-
-.section-heading {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.45rem;
-    font-weight: 700;
-    color: #EDE8F5;
-    margin-bottom: 4px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    letter-spacing: -0.01em;
-}
-
-.section-sub {
-    color: var(--text-muted);
-    font-family: 'Hanken Grotesk', sans-serif;
-    font-size: 0.88rem;
 }
 
 .myteams-grid {
@@ -2270,11 +2392,6 @@ body.modal-open {
 }
 
 /* View Player Profile Modal */
-.view-player-modal-content {
-    max-width: 520px;
-    width: 95%;
-}
-
 .vp-modal-header {
     align-items: center;
 }
