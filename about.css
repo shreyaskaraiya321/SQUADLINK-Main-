@@ -1,0 +1,615 @@
+/* ========== ABOUT PAGE STYLES ========== */
+/* Follows Squadlink Design System: Obsidian Slate, Champagne Gold (#E5D8B8), Amethyst Violet (#7B52AB) */
+
+.about-page {
+    padding-top: 112px;
+    padding-bottom: 48px;
+    background: var(--color-bg-base);
+    min-height: 100vh;
+}
+
+.about-container {
+    max-width: 1120px;
+}
+
+.about-page a:focus-visible,
+.about-page button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* Shared Section Typography */
+.about-eyebrow,
+.about-section-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-primary);
+    margin: 0 0 12px 0;
+}
+
+.about-section {
+    padding: 56px 0;
+    border-top: 1px solid rgba(229, 216, 184, 0.08);
+}
+
+.about-section-head {
+    max-width: 680px;
+    margin-bottom: 32px;
+}
+
+.about-section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+
+.about-section-sub {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 1rem;
+    color: #CDC6B9;
+    line-height: 1.65;
+    margin: 14px 0 0 0;
+}
+
+/* ========== SECTION 1: ABOUT HERO ========== */
+.about-hero {
+    padding: 36px 0 60px;
+}
+
+.about-hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+    gap: 40px;
+    align-items: center;
+}
+
+.about-hero-copy {
+    min-width: 0;
+}
+
+.about-hero-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.15rem, 4.2vw, 3.25rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    margin: 0 0 20px 0;
+}
+
+.about-hero-desc {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 1.08rem;
+    color: #CDC6B9;
+    line-height: 1.7;
+    max-width: 620px;
+    margin: 0;
+}
+
+.about-brand-panel {
+    background: var(--color-surface);
+    border: 1px solid rgba(229, 216, 184, 0.14);
+    border-radius: 12px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+}
+
+.about-brand-mark-wrap {
+    width: 100%;
+    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.about-brand-logo {
+    width: 140px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.about-brand-divider {
+    width: 100%;
+    height: 1px;
+    background: rgba(229, 216, 184, 0.1);
+}
+
+.about-brand-meta {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.about-brand-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.about-brand-pillars {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+}
+
+.about-brand-pillars li {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: rgba(229, 216, 184, 0.06);
+    border: 1px solid rgba(229, 216, 184, 0.16);
+    border-radius: 4px;
+    padding: 4px 10px;
+}
+
+/* ========== SECTION 2: THE PROBLEM ========== */
+.about-split-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 44px;
+    align-items: start;
+}
+
+.about-lead-body {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 1rem;
+    color: #CDC6B9;
+    line-height: 1.68;
+    margin: 16px 0 0 0;
+}
+
+.about-problem-list {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid rgba(229, 216, 184, 0.12);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.about-problem-item {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 22px;
+    border-bottom: 1px solid rgba(229, 216, 184, 0.08);
+    align-items: start;
+}
+
+.about-problem-item:last-child {
+    border-bottom: none;
+}
+
+.about-item-index {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    opacity: 0.85;
+    padding-top: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
+.about-item-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 6px 0;
+    line-height: 1.3;
+}
+
+.about-item-text {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.94rem;
+    color: #CDC6B9;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ========== SECTION 3: OUR VISION ========== */
+.about-principles-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.about-principle-card {
+    background: var(--color-surface);
+    border: 1px solid rgba(229, 216, 184, 0.12);
+    border-radius: 10px;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s var(--ease-smooth);
+}
+
+.about-principle-card:hover {
+    border-color: rgba(229, 216, 184, 0.26);
+}
+
+.about-card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: rgba(123, 82, 171, 0.14);
+    border: 1px solid rgba(123, 82, 171, 0.28);
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.about-principle-tag {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+    margin: 0;
+}
+
+.about-principle-text {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.94rem;
+    color: #CDC6B9;
+    line-height: 1.58;
+    margin: 0;
+}
+
+/* ========== SECTION 4: THE SQUADLINK ECOSYSTEM ========== */
+.about-ecosystem-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.about-eco-card {
+    background: var(--color-surface);
+    border: 1px solid rgba(229, 216, 184, 0.12);
+    border-radius: 10px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.2s var(--ease-smooth);
+}
+
+.about-eco-card:hover {
+    border-color: rgba(229, 216, 184, 0.28);
+}
+
+.about-eco-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.about-eco-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--color-surface-elevated);
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.about-eco-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.25;
+}
+
+.about-eco-desc {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.96rem;
+    color: #CDC6B9;
+    line-height: 1.62;
+    margin: 0;
+}
+
+.about-eco-footer {
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.about-eco-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color 0.18s ease;
+}
+
+.about-eco-link:hover {
+    color: var(--color-primary-hover);
+}
+
+.about-eco-status {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+/* ========== SECTION 5: OUR PHILOSOPHY ========== */
+.about-philosophy-frame {
+    background: var(--color-surface);
+    border: 1px solid rgba(229, 216, 184, 0.14);
+    border-radius: 12px;
+    padding: 48px 36px;
+    text-align: center;
+}
+
+.about-philosophy-heading {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.85rem, 3.8vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 20px 0;
+}
+
+.about-philosophy-accent {
+    color: var(--color-primary);
+}
+
+.about-philosophy-body {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 1.05rem;
+    color: #CDC6B9;
+    line-height: 1.68;
+    max-width: 600px;
+    margin: 0 auto 28px;
+}
+
+.about-philosophy-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    max-width: 180px;
+    margin: 0 auto 22px;
+}
+
+.about-rule-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(229, 216, 184, 0.25);
+}
+
+.about-rule-marker {
+    width: 6px;
+    height: 6px;
+    background: var(--color-primary);
+    transform: rotate(45deg);
+}
+
+.about-philosophy-closing {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+/* ========== SECTION 6: CLOSING SECTION ========== */
+.about-closing {
+    padding-bottom: 36px;
+}
+
+.about-closing-box {
+    background: var(--color-surface-elevated);
+    border: 1px solid rgba(123, 82, 171, 0.26);
+    border-radius: 12px;
+    padding: 40px 32px;
+    text-align: center;
+}
+
+.about-closing-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px 0;
+}
+
+.about-closing-desc {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 1rem;
+    color: #CDC6B9;
+    line-height: 1.6;
+    max-width: 540px;
+    margin: 0 auto 26px;
+}
+
+.about-closing-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.about-closing-actions .cta-btn {
+    width: auto;
+    max-width: none;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.about-btn-primary::before {
+    display: none;
+}
+
+.about-btn-primary:hover {
+    background: var(--color-primary-hover);
+    color: var(--text-dark);
+    transform: none;
+    box-shadow: none;
+}
+
+.about-btn-secondary {
+    background: transparent;
+    border: 1px solid rgba(229, 216, 184, 0.42);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.about-btn-secondary:hover {
+    background: rgba(229, 216, 184, 0.1);
+    border-color: var(--color-primary);
+    color: #FFF4DE;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ========== RESPONSIVE BREAKPOINTS ========== */
+@media (max-width: 1023px) {
+    .about-principles-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about-split-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+}
+
+@media (max-width: 820px) {
+    .about-hero-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .about-brand-panel {
+        flex-direction: row;
+        text-align: left;
+        justify-content: space-between;
+        padding: 20px 22px;
+    }
+
+    .about-brand-mark-wrap {
+        width: auto;
+        padding: 0;
+        flex-shrink: 0;
+    }
+
+    .about-brand-logo {
+        width: 96px;
+    }
+
+    .about-brand-divider {
+        width: 1px;
+        height: 48px;
+    }
+
+    .about-brand-pillars {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 640px) {
+    .about-page {
+        padding-top: 96px;
+        padding-bottom: 36px;
+    }
+
+    .about-hero {
+        padding: 20px 0 40px;
+    }
+
+    .about-section {
+        padding: 40px 0;
+    }
+
+    .about-principles-grid,
+    .about-ecosystem-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-brand-panel {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .about-brand-divider {
+        width: 100%;
+        height: 1px;
+    }
+
+    .about-brand-pillars {
+        justify-content: center;
+    }
+
+    .about-problem-item {
+        padding: 16px;
+    }
+
+    .about-philosophy-frame {
+        padding: 34px 20px;
+    }
+
+    .about-closing-box {
+        padding: 30px 20px;
+    }
+
+    .about-closing-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .about-closing-actions .cta-btn {
+        width: 100%;
+    }
+}

@@ -460,6 +460,34 @@
     margin-bottom: 10px;
 }
 
+.room-teaser-link {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--color-primary);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.tab-btn:focus-visible,
+.filter-bar input:focus-visible,
+.filter-bar select:focus-visible,
+.tourney-card button:focus-visible,
+.featured-card button:focus-visible,
+.room-teaser-link:focus-visible,
+.mobile-menu-btn:focus-visible,
+#contact-modal button:focus-visible,
+#contact-modal input:focus-visible,
+#contact-modal select:focus-visible,
+#contact-modal textarea:focus-visible,
+#bracket-modal button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
 /* Mini bracket button */
 .mini-bracket-btn {
     display: block;

@@ -299,13 +299,31 @@ document.head.appendChild(rippleStyles);
 const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
 const navLinks = document.querySelector('.nav-links');
 
-if (mobileMenuBtn) {
-    mobileMenuBtn.addEventListener('click', () => {
-        mobileMenuBtn.classList.toggle('active');
+function resetMobileNavDrawer() {
+    if (!mobileMenuBtn || !navLinks) return;
+    mobileMenuBtn.classList.remove('active');
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    navLinks.style.display = '';
+    navLinks.style.flexDirection = '';
+    navLinks.style.position = '';
+    navLinks.style.top = '';
+    navLinks.style.left = '';
+    navLinks.style.right = '';
+    navLinks.style.background = '';
+    navLinks.style.padding = '';
+    navLinks.style.gap = '';
+    navLinks.style.borderTop = '';
+}
 
-        if (navLinks.style.display === 'flex') {
-            navLinks.style.display = 'none';
+if (mobileMenuBtn && navLinks) {
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = mobileMenuBtn.classList.contains('active');
+        if (isOpen) {
+            resetMobileNavDrawer();
         } else {
+            mobileMenuBtn.classList.add('active');
+            mobileMenuBtn.setAttribute('aria-expanded', 'true');
             navLinks.style.display = 'flex';
             navLinks.style.flexDirection = 'column';
             navLinks.style.position = 'absolute';
@@ -316,6 +334,12 @@ if (mobileMenuBtn) {
             navLinks.style.padding = '20px';
             navLinks.style.gap = '20px';
             navLinks.style.borderTop = '1px solid rgba(229, 216, 184, 0.1)';
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768 && mobileMenuBtn.classList.contains('active')) {
+            resetMobileNavDrawer();
         }
     });
 }
@@ -405,8 +429,10 @@ window.simulateJoin = function (btn, playerName) {
 
 // ========== INITIALIZE ==========
 document.addEventListener('DOMContentLoaded', () => {
-    // Initial scroll progress update
-    updateScrollProgress();
+    // Guard optional scroll indicator update when page lacks legacy widget
+    if (typeof updateScrollProgress === 'function') {
+        updateScrollProgress();
+    }
 
     // Add loaded class to body for initial animations
     document.body.classList.add('loaded');

@@ -5,12 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Squadlink - Tournaments</title>
+    <link rel="icon" type="image/png" href="squadlink_logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="SL.css">
-    <link rel="stylesheet" href="tournaments.css?v=20261203f">
+    <link rel="stylesheet" href="tournaments.css?v=20261203g">
 </head>
 
 <body>
@@ -28,9 +29,9 @@
                 <a href="SL.html#about" class="nav-link">About</a>
             </nav>
             <div class="nav-actions" style="display:flex; align-items:center; gap: 15px;">
-                <button class="cta-btn join-btn" onclick="window.location.href='login.html'">Sign In</button>
+                <button type="button" class="cta-btn join-btn" onclick="window.location.href='login.html'">Sign In</button>
             </div>
-            <button class="mobile-menu-btn">
+            <button type="button" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -49,16 +50,16 @@
             <!-- Filter & Search Bar -->
             <section class="filter-bar" data-aos="fade-up" data-delay="100">
                 <div class="search-wrapper">
-                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="text" id="search-input" placeholder="Search tournaments...">
+                    <input type="text" id="search-input" placeholder="Search tournaments..." aria-label="Search tournaments">
                 </div>
                 <div class="filters-wrapper">
                     <div class="custom-select">
-                        <svg class="select-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path></svg>
-                        <select id="game-filter">
+                        <svg class="select-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path></svg>
+                        <select id="game-filter" aria-label="Filter by game">
                             <option value="all">All Games</option>
                             <option value="BGMI">BGMI</option>
                             <option value="Free Fire">Free Fire</option>
@@ -67,8 +68,8 @@
                         </select>
                     </div>
                     <div class="custom-select">
-                        <svg class="select-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-                        <select id="status-filter">
+                        <svg class="select-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                        <select id="status-filter" aria-label="Filter by status">
                             <option value="all">All Status</option>
                             <option value="live">Live</option>
                             <option value="upcoming">Upcoming</option>
@@ -76,8 +77,8 @@
                         </select>
                     </div>
                     <div class="custom-select">
-                        <svg class="select-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="7" y1="4" x2="7" y2="20"></line><line x1="17" y1="4" x2="17" y2="20"></line></svg>
-                        <select id="entry-filter">
+                        <svg class="select-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="7" y1="4" x2="7" y2="20"></line><line x1="17" y1="4" x2="17" y2="20"></line></svg>
+                        <select id="entry-filter" aria-label="Filter by entry type">
                             <option value="all">Entry Type</option>
                             <option value="free">Free</option>
                             <option value="paid">Paid</option>
@@ -88,12 +89,12 @@
 
             <!-- Tabs -->
             <section class="tourney-tabs" data-aos="fade-up" data-delay="200">
-                <button class="tab-btn active" data-tab="all">All</button>
-                <button class="tab-btn" data-tab="live">
-                    Live <span class="live-dot"></span>
+                <button type="button" class="tab-btn active" data-tab="all">All</button>
+                <button type="button" class="tab-btn" data-tab="live">
+                    Live <span class="live-dot" aria-hidden="true"></span>
                 </button>
-                <button class="tab-btn" data-tab="upcoming">Upcoming <svg class="status-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></button>
-                <button class="tab-btn" data-tab="completed">Completed <svg class="status-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9 12l2 2 4-4"></path></svg></button>
+                <button type="button" class="tab-btn" data-tab="upcoming">Upcoming <svg class="status-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></button>
+                <button type="button" class="tab-btn" data-tab="completed">Completed <svg class="status-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9 12l2 2 4-4"></path></svg></button>
             </section>
 
             <!-- Featured Tournament -->
@@ -114,7 +115,7 @@
     </main>
 
     <!-- ===== TOURNAMENT DETAILS MODAL ===== -->
-    <div class="modal-overlay" id="tourney-modal" role="dialog" aria-modal="true" aria-labelledby="td-tourney-title" tabindex="-1">
+    <div class="modal-overlay" id="tourney-modal" role="dialog" aria-modal="true" aria-labelledby="td-tourney-title" aria-hidden="true" tabindex="-1">
         <div class="modal-glass td-modal-shell">
             <div class="td-modal-header" id="td-modal-header">
                 <!-- Fixed header rendered dynamically via JS -->
@@ -126,9 +127,9 @@
     </div>
 
     <!-- ===== BRACKET PREVIEW MODAL ===== -->
-    <div class="modal-overlay" id="bracket-modal">
+    <div class="modal-overlay" id="bracket-modal" role="dialog" aria-modal="true" aria-labelledby="bracket-modal-title" aria-hidden="true" tabindex="-1">
         <div class="modal-glass modal-glass-bracket">
-            <button class="modal-close-btn" onclick="closeBracket()">✕</button>
+            <button type="button" class="modal-close-btn" id="bracket-close-btn" onclick="closeBracket()" aria-label="Close tournament bracket">✕</button>
             <div class="modal-body" id="bracket-modal-body">
                 <!-- Rendered via JS -->
             </div>
@@ -136,9 +137,9 @@
     </div>
 
     <!-- ===== CONTACT HOST MODAL ===== -->
-    <div class="modal-overlay" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+    <div class="modal-overlay" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" aria-hidden="true" tabindex="-1">
         <div class="modal-glass modal-glass-contact">
-            <button class="modal-close-btn" onclick="closeContactModal()" aria-label="Close contact dialog">✕</button>
+            <button type="button" class="modal-close-btn" id="contact-close-btn" onclick="closeContactModal()" aria-label="Close contact dialog">✕</button>
             <div class="modal-body" id="contact-modal-body">
                 <!-- Rendered dynamically via JS -->
             </div>
@@ -159,7 +160,7 @@
     </footer>
 
     <script src="script.js"></script>
-    <script src="tournaments.js?v=20261203f"></script>
+    <script src="tournaments.js?v=20261203g"></script>
 </body>
 
 </html>

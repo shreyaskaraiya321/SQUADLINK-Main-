@@ -350,15 +350,15 @@ function getContactHostButtonHtml(tourney, isFeatured = false) {
 function getJoinButtonHtml(tourney, large = false) {
     const cls = large ? 'btn-large' : '';
     if (tourney.status === 'completed') {
-        return `<button class="cta-btn primary-btn ${cls} btn-disabled" disabled>Ended</button>`;
+        return `<button type="button" class="cta-btn primary-btn ${cls} btn-disabled" disabled>Ended</button>`;
     }
     if (userJoinedTournaments.has(tourney.id)) {
-        return `<button class="cta-btn primary-btn ${cls} btn-joined" disabled>✔ Joined</button>`;
+        return `<button type="button" class="cta-btn primary-btn ${cls} btn-joined" disabled>✔ Joined</button>`;
     }
     if (tourney.joined >= tourney.slots) {
-        return `<button class="cta-btn primary-btn ${cls} btn-disabled" disabled>Full</button>`;
+        return `<button type="button" class="cta-btn primary-btn ${cls} btn-disabled" disabled>Full</button>`;
     }
-    return `<button class="cta-btn primary-btn ${cls}" onclick="openModal(${tourney.id})">Join Now</button>`;
+    return `<button type="button" class="cta-btn primary-btn ${cls}" onclick="openModal(${tourney.id})">Join Now</button>`;
 }
 
 function startCountdown(elementId, targetTime) {
@@ -483,10 +483,10 @@ function renderGrid(tournaments) {
 
         let extraBottom = '';
         if (t.status === 'completed' && t.bracket) {
-            extraBottom = `<button class="mini-bracket-btn" onclick="event.stopPropagation(); openBracket(${t.id})"><svg class="action-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10M5 4h14v4a7 7 0 0 1-14 0V4z"></path></svg> View Bracket</button>`;
+            extraBottom = `<button type="button" class="mini-bracket-btn" onclick="event.stopPropagation(); openBracket(${t.id})"><svg class="action-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10M5 4h14v4a7 7 0 0 1-14 0V4z"></path></svg> View Bracket</button>`;
         }
         if (t.status === 'live') {
-            extraBottom = `<div class="room-teaser">LIVE — <span onclick="event.stopPropagation(); openModal(${t.id})" style="color:var(--color-primary);cursor:pointer;">View Room Info</span></div>`;
+            extraBottom = `<div class="room-teaser">LIVE — <button type="button" class="room-teaser-link" onclick="event.stopPropagation(); openModal(${t.id})">View Room Info</button></div>`;
         }
 
         card.innerHTML = `
@@ -961,6 +961,7 @@ window.openModal = function (id) {
     }
 
     modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
 
     requestAnimationFrame(() => {
@@ -1001,6 +1002,7 @@ window.closeModal = function () {
     const modal = document.getElementById('tourney-modal');
     if (!modal || !modal.classList.contains('active')) return;
     modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
 
     const contactModal = document.getElementById('contact-modal');
     const bracketModal = document.getElementById('bracket-modal');
@@ -1044,7 +1046,7 @@ window.switchJoinTab = function (tab) {
 
 window.confirmJoin = function (id) {
     const t = tournamentsData.find(x => x.id === id);
-    if (!t || t.joined >= t.slots) return;
+    if (!t || t.status === 'completed' || t.joined >= t.slots) return;
     t.joined++;
     userJoinedTournaments.add(id);
     filterAndRender();
@@ -1054,7 +1056,7 @@ window.confirmJoin = function (id) {
 
 window.joinAsTeam = function (id) {
     const t = tournamentsData.find(x => x.id === id);
-    if (!t || t.joined >= t.slots) return;
+    if (!t || t.status === 'completed' || t.joined >= t.slots) return;
     const nameInput = document.getElementById('team-name-input');
     const errEl = document.getElementById('td-team-error');
     const teamName = nameInput ? nameInput.value.trim() : 'My Team';
@@ -1088,16 +1090,23 @@ window.generateInviteCode = function (id) {
     window._lastInviteCode = code;
 };
 
+function copyToClipboardSafely(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(text);
+    }
+    return Promise.reject(new Error('Clipboard unavailable'));
+}
+
 window.copyInviteCode = function () {
     const code = window._lastInviteCode || '';
     const link = `https://squadlink.gg/join?code=${code}`;
-    navigator.clipboard.writeText(link).then(() => showToast('Invite link copied.')).catch(() => {
+    copyToClipboardSafely(link).then(() => showToast('Invite link copied.')).catch(() => {
         showToast(`Link: ${link}`);
     });
 };
 
 window.copyText = function (text, elId) {
-    navigator.clipboard.writeText(text).then(() => {
+    copyToClipboardSafely(text).then(() => {
         showToast('Copied: ' + text);
         const el = document.getElementById(elId);
         if (el) { el.style.color = 'var(--color-primary)'; setTimeout(() => { el.style.color = ''; }, 1500); }
@@ -1121,7 +1130,7 @@ window.shareTournament = function (id) {
             btn.innerHTML = originalHtml;
         }, 1800);
     };
-    navigator.clipboard.writeText(url).then(() => {
+    copyToClipboardSafely(url).then(() => {
         markCopied();
         showToast(`Link copied: ${t.name}`);
     }).catch(() => {
@@ -1131,6 +1140,8 @@ window.shareTournament = function (id) {
 };
 
 // ========== BRACKET MODAL ==========
+let _lastFocusedBeforeBracketModal = null;
+
 window.openBracket = function (id) {
     const t = tournamentsData.find(x => x.id === id);
     if (!t || !t.bracket) return;
@@ -1155,8 +1166,11 @@ window.openBracket = function (id) {
     const f = b.final;
 
     const modal = document.getElementById('bracket-modal');
+    if (modal && !modal.classList.contains('active') && document.activeElement instanceof HTMLElement) {
+        _lastFocusedBeforeBracketModal = document.activeElement;
+    }
     document.getElementById('bracket-modal-body').innerHTML = `
-        <h2 class="bracket-title">${t.name}</h2>
+        <h2 class="bracket-title" id="bracket-modal-title">${escapeTourneyHtml(t.name)}</h2>
         <p class="bracket-subtitle">Tournament Bracket</p>
         <div class="bracket-flow">
             <div class="bracket-round">
@@ -1185,12 +1199,26 @@ window.openBracket = function (id) {
         </div>
     `;
     modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => document.getElementById('bracket-close-btn')?.focus({ preventScroll: true }));
 };
 
 window.closeBracket = function () {
-    document.getElementById('bracket-modal').classList.remove('active');
-    document.body.style.overflow = '';
+    const modal = document.getElementById('bracket-modal');
+    if (!modal || !modal.classList.contains('active')) return;
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    const tourneyOpen = document.getElementById('tourney-modal')?.classList.contains('active');
+    const contactOpen = document.getElementById('contact-modal')?.classList.contains('active');
+    if (!tourneyOpen && !contactOpen) {
+        document.body.style.overflow = '';
+    }
+    const toRestore = _lastFocusedBeforeBracketModal;
+    _lastFocusedBeforeBracketModal = null;
+    if (toRestore && document.contains(toRestore) && typeof toRestore.focus === 'function') {
+        requestAnimationFrame(() => toRestore.focus({ preventScroll: true }));
+    }
 };
 
 // ========== TOAST ==========
@@ -1291,8 +1319,10 @@ document.addEventListener('keydown', e => {
         return;
     }
 
-    if (e.key === 'Tab' && !contactActive && !bracketActive && tourneyModal && tourneyModal.classList.contains('active')) {
-        const focusables = [...tourneyModal.querySelectorAll(
+    const activeModal = contactActive ? contactModal : (bracketActive ? bracketModal : (tourneyModal && tourneyModal.classList.contains('active') ? tourneyModal : null));
+
+    if (e.key === 'Tab' && activeModal) {
+        const focusables = [...activeModal.querySelectorAll(
             'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
         )].filter(el => el.offsetParent !== null);
 
@@ -1301,11 +1331,11 @@ document.addEventListener('keydown', e => {
         const last = focusables[focusables.length - 1];
 
         if (e.shiftKey) {
-            if (document.activeElement === first || !tourneyModal.contains(document.activeElement) || document.activeElement.getAttribute('tabindex') === '-1') {
+            if (document.activeElement === first || !activeModal.contains(document.activeElement) || document.activeElement.getAttribute('tabindex') === '-1') {
                 e.preventDefault();
                 last.focus();
             }
-        } else if (document.activeElement === last || !tourneyModal.contains(document.activeElement)) {
+        } else if (document.activeElement === last || !activeModal.contains(document.activeElement)) {
             e.preventDefault();
             first.focus();
         }
@@ -1359,6 +1389,8 @@ function getCurrentPlayerProfile() {
     return { name: '', email: '', isLoggedIn: false };
 }
 
+let _lastFocusedBeforeContactModal = null;
+
 window.openContactModal = function (tourneyId) {
     const t = tournamentsData.find(x => x.id === tourneyId);
     if (!t) return;
@@ -1366,6 +1398,10 @@ window.openContactModal = function (tourneyId) {
     const modal = document.getElementById('contact-modal');
     const body = document.getElementById('contact-modal-body');
     if (!modal || !body) return;
+
+    if (!modal.classList.contains('active') && document.activeElement instanceof HTMLElement) {
+        _lastFocusedBeforeContactModal = document.activeElement;
+    }
 
     const player = getCurrentPlayerProfile();
 
@@ -1404,11 +1440,11 @@ window.openContactModal = function (tourneyId) {
         <div class="contact-meta-cards">
             <div class="contact-meta-card">
                 <span class="contact-meta-card-label">Tournament</span>
-                <span class="contact-meta-card-value" title="${t.name}">${t.name}</span>
+                <span class="contact-meta-card-value" title="${escapeTourneyHtml(t.name)}">${escapeTourneyHtml(t.name)}</span>
             </div>
             <div class="contact-meta-card">
                 <span class="contact-meta-card-label">Assigned Host</span>
-                <span class="contact-meta-card-value highlight">${t.hostName}</span>
+                <span class="contact-meta-card-value highlight">${escapeTourneyHtml(t.hostName)}</span>
             </div>
         </div>
 
@@ -1485,13 +1521,13 @@ window.openContactModal = function (tourneyId) {
                     <line x1="12" y1="8" x2="12.01" y2="8"></line>
                 </svg>
                 <span>
-                    Queries are dispatched to <strong>${t.hostName}</strong> (${t.organizer}). You will receive updates at your provided email. Squadlink preserves administrative privacy and does not expose direct private phone lines.
+                    Queries are dispatched to <strong>${escapeTourneyHtml(t.hostName)}</strong> (${escapeTourneyHtml(t.organizer)}). You will receive updates at your provided email. Squadlink preserves administrative privacy and does not expose direct private phone lines.
                 </span>
             </div>
 
             <button type="submit" class="contact-submit-btn" id="contact-submit-btn">
                 <span>Submit Query</span>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="22" y1="2" x2="11" y2="13"></line>
                     <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                 </svg>
@@ -1500,17 +1536,27 @@ window.openContactModal = function (tourneyId) {
     `;
 
     modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => document.getElementById('contact-name')?.focus({ preventScroll: true }));
 };
 
 window.closeContactModal = function () {
     const modal = document.getElementById('contact-modal');
-    if (modal) {
+    if (modal && modal.classList.contains('active')) {
         modal.classList.remove('active');
-        // If main tourney modal isn't open, restore scroll
+        modal.setAttribute('aria-hidden', 'true');
         const tourneyModal = document.getElementById('tourney-modal');
-        if (!tourneyModal || !tourneyModal.classList.contains('active')) {
+        const bracketModal = document.getElementById('bracket-modal');
+        const otherOpen = (tourneyModal && tourneyModal.classList.contains('active')) ||
+                          (bracketModal && bracketModal.classList.contains('active'));
+        if (!otherOpen) {
             document.body.style.overflow = '';
+        }
+        const toRestore = _lastFocusedBeforeContactModal;
+        _lastFocusedBeforeContactModal = null;
+        if (toRestore && document.contains(toRestore) && typeof toRestore.focus === 'function') {
+            requestAnimationFrame(() => toRestore.focus({ preventScroll: true }));
         }
     }
 };
@@ -1604,14 +1650,14 @@ window.handleContactSubmit = function (event, tourneyId) {
                 </div>
                 <h3 class="contact-success-title">Query Submitted Successfully</h3>
                 <p class="contact-success-desc">
-                    Your inquiry has been routed to <strong>${t.hostName}</strong> (${t.organizer}). A notification has been logged for this tournament's administrative queue.
+                    Your inquiry has been routed to <strong>${escapeTourneyHtml(t.hostName)}</strong> (${escapeTourneyHtml(t.organizer)}). A notification has been logged for this tournament's administrative queue.
                 </p>
                 <div class="contact-success-meta">
-                    <div><strong>Reference Ticket:</strong> ${ticketId}</div>
-                    <div><strong>Tournament:</strong> ${t.name}</div>
-                    <div><strong>Assigned Host:</strong> ${t.hostName}</div>
-                    <div><strong>Category:</strong> ${category}</div>
-                    <div><strong>Response Channel:</strong> ${email}</div>
+                    <div><strong>Reference Ticket:</strong> ${escapeTourneyHtml(ticketId)}</div>
+                    <div><strong>Tournament:</strong> ${escapeTourneyHtml(t.name)}</div>
+                    <div><strong>Assigned Host:</strong> ${escapeTourneyHtml(t.hostName)}</div>
+                    <div><strong>Category:</strong> ${escapeTourneyHtml(category)}</div>
+                    <div><strong>Response Channel:</strong> ${escapeTourneyHtml(email)}</div>
                 </div>
                 <button type="button" class="contact-success-done-btn" onclick="closeContactModal()">
                     Done
