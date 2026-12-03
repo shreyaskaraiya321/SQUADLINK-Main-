@@ -72,14 +72,14 @@ function renderNotifications() {
   const badge = document.getElementById('nav-notif-badge');
   if (badge) {
     badge.textContent = unread;
-    badge.style.display = unread > 0 ? 'inline-block' : 'none';
+    badge.classList.toggle('is-hidden', unread === 0);
   }
   const list = document.getElementById('nav-notif-list');
   if (list) {
     list.innerHTML = notifs.map(n => `
       <div class="nav-notif-item ${n.read ? 'read' : 'unread'}">
-        <div class="nav-notif-msg">${n.message}</div>
-        <div class="nav-notif-time">${new Date(n.timestamp).toLocaleTimeString()}</div>
+        <div class="nav-notif-msg">${escapeHtml(n.message)}</div>
+        <div class="nav-notif-time">${escapeHtml(new Date(n.timestamp).toLocaleTimeString())}</div>
       </div>
     `).join('') || '<div class="nav-notif-empty">No notifications</div>';
   }
@@ -118,8 +118,13 @@ function toast(msg, type='info') {
   const c = document.getElementById('toast-container');
   const el = document.createElement('div');
   el.className = `toast toast-${type}`;
-  const icons = { success:'✅', error:'❌', warn:'⚠️', info:'ℹ️' };
-  el.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  const icons = {
+    success: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+    error: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-error)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+    warn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DAB9FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+    info: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
+  };
+  el.innerHTML = `<span style="display:inline-flex;flex-shrink:0">${icons[type] || icons.info}</span><span>${escapeHtml(msg)}</span>`;
   c.appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
@@ -165,55 +170,59 @@ function initNav() {
   let user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
   user = checkDailyLogin(user);
   const btn = document.getElementById('nav-join-btn');
-  if (user && btn) {
-    const userLvl = user.level || 1;
-    const currentXp = user.xp || 0;
-    const xpPercent = Math.min((currentXp % 100) / 100 * 100, 100);
+  if (!btn) return;
 
-    let contentHtml = '<div style="display:flex; flex-direction:column; align-items:flex-start;">';
-    contentHtml += `<div style="display:flex; align-items:center; gap:8px;">`;
-    if(user.profilePhoto) {
-        contentHtml += `<img src="${user.profilePhoto}" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1px solid var(--color-primary);">`;
-    }
-    contentHtml += `<span style="font-weight:bold;">${user.username}</span>`;
-    contentHtml += `<span style="background:rgba(229, 216, 184, 0.2); padding: 2px 6px; border-radius: 4px; font-size:0.7rem; color:var(--color-primary);">Lvl ${userLvl}</span></div>`;
-    
-    // XP Progress Bar
-    contentHtml += `<div style="width:100%; background:rgba(255,255,255,0.1); height:4px; border-radius:2px; margin-top:5px; overflow:hidden;">`;
-    contentHtml += `<div style="width:${xpPercent}%; height:100%; background:var(--gradient-primary);"></div></div>`;
-    contentHtml += '</div>';
-    
-    btn.innerHTML = contentHtml;
-    btn.style.padding = '8px 15px';
-    btn.style.background = 'rgba(20, 17, 29, 0.8)';
-    btn.style.border = '1px solid rgba(229, 216, 184, 0.3)';
-    btn.onclick = () => window.location.href = 'profile.html';
+  if (!user) {
+    btn.onclick = () => { window.location.href = 'login.html'; };
+    return;
+  }
 
-    if(!document.getElementById('navLogoutBtn')) {
-        const logoutBtn = document.createElement('button');
-        logoutBtn.id = 'navLogoutBtn';
-        logoutBtn.className = 'cta-btn secondary-btn';
-        logoutBtn.style.marginLeft = '10px';
-        logoutBtn.style.padding = '10px 15px';
-        logoutBtn.style.display = 'inline-flex';
-        logoutBtn.style.alignItems = 'center';
-        logoutBtn.style.borderColor = 'var(--color-error)';
-        logoutBtn.style.color = 'var(--color-error)';
-        logoutBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>`;
-        logoutBtn.title = "Disconnect";
-        
-        logoutBtn.onclick = () => {
-            localStorage.removeItem('squadlink_currentUser');
-            window.location.reload();
-        };
-        
-        btn.parentNode.insertBefore(logoutBtn, btn.nextSibling);
-    }
+  const userLvl = user.level || 1;
+  const currentXp = user.xp || 0;
+  const xpPercent = Math.min((currentXp % 100), 100);
+  const photoHtml = user.profilePhoto && (user.profilePhoto.startsWith('data:') || user.profilePhoto.startsWith('http'))
+    ? `<img src="${escapeHtml(user.profilePhoto)}" alt="" class="nav-user-avatar">`
+    : '';
+
+  btn.innerHTML = `
+    <div class="nav-user-pill">
+      <div class="nav-user-row">
+        ${photoHtml}
+        <span class="nav-user-name">${escapeHtml(user.username || 'Player')}</span>
+        <span class="nav-user-lvl">Lvl ${userLvl}</span>
+      </div>
+      <div class="nav-user-xp-track">
+        <div class="nav-user-xp-fill" style="width:${xpPercent}%"></div>
+      </div>
+    </div>
+  `;
+  btn.classList.add('is-authed');
+  btn.setAttribute('aria-label', `${user.username || 'Player'} profile, level ${userLvl}`);
+  btn.onclick = () => { window.location.href = 'profile.html'; };
+
+  if (!document.getElementById('navLogoutBtn')) {
+    const logoutBtn = document.createElement('button');
+    logoutBtn.type = 'button';
+    logoutBtn.id = 'navLogoutBtn';
+    logoutBtn.className = 'cta-btn danger-outline-btn nav-logout-btn';
+    logoutBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>`;
+    logoutBtn.title = 'Disconnect';
+    logoutBtn.setAttribute('aria-label', 'Disconnect account');
+    logoutBtn.onclick = () => {
+      localStorage.removeItem('squadlink_currentUser');
+      window.location.reload();
+    };
+    btn.parentNode.insertBefore(logoutBtn, btn.nextSibling);
   }
 }
 
 // ========== HERO COUNTER ==========
 function animCounter(el, target) {
+  if (!el) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = target.toLocaleString();
+    return;
+  }
   let start = 0;
   const step = () => {
     start += Math.ceil((target - start) / 12);
@@ -244,24 +253,125 @@ function initTabs() {
   });
 }
 
+function renderTeamLogoHtml(team, altText) {
+  const safeAlt = escapeHtml(altText || team?.name || 'Squad');
+  if (team?.logoData && (team.logoData.startsWith('data:') || team.logoData.startsWith('http'))) {
+    return `<img src="${team.logoData}" alt="${safeAlt}">`;
+  }
+  return `<span class="team-initials">${escapeHtml(getInitials(team?.name || altText || 'SL'))}</span>`;
+}
+
+function formatDateShort(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 function renderLeaderboard() {
   const container = document.getElementById('leaderboard-list');
   if (!container) return;
-  const sorted = [...STORE.teams].sort((a, b) => (b.weeklyXp || 0) - (a.weeklyXp || 0)).slice(0, 50);
-  container.innerHTML = sorted.map((t, idx) => `
-    <div class="leaderboard-card ${idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : ''}">
-      <div class="lb-rank">${idx + 1}</div>
-      <div class="lb-logo">${t.logo || '🎮'}</div>
-      <div class="lb-info">
-        <div class="lb-name">${t.name}</div>
-        <div class="lb-meta">${t.game} · Lvl ${t.level || 1}</div>
+
+  const gameFilter = document.getElementById('leaderboard-filter-game')?.value || '';
+  let teams = [...STORE.teams];
+  if (gameFilter) {
+    teams = teams.filter(t => t.game === gameFilter);
+  }
+
+  const sorted = teams.sort((a, b) => (b.weeklyXp || 0) - (a.weeklyXp || 0)).slice(0, 50);
+  const countLabel = document.getElementById('leaderboard-count-label');
+  if (countLabel) {
+    countLabel.textContent = `${sorted.length} squad${sorted.length !== 1 ? 's' : ''} ranked`;
+  }
+
+  if (!sorted.length) {
+    container.innerHTML = `
+      <div class="leaderboard-empty">
+        <p>${gameFilter ? `No squads ranked in ${escapeHtml(gameFilter)} yet.` : 'No squads on the leaderboard yet.'}</p>
+        ${gameFilter ? '<button type="button" class="cta-btn secondary-btn lb-reset-btn" id="lb-reset-filter-btn">Show All Games</button>' : ''}
       </div>
-      <div class="lb-xp-block">
-        <div class="lb-xp-val">${(t.weeklyXp || 0).toLocaleString()}</div>
-        <div class="lb-xp-lbl">Weekly XP</div>
-      </div>
-    </div>
-  `).join('') || '<div class="leaderboard-empty">No squads yet.</div>';
+    `;
+    document.getElementById('lb-reset-filter-btn')?.addEventListener('click', () => {
+      const sel = document.getElementById('leaderboard-filter-game');
+      if (sel) sel.value = '';
+      renderLeaderboard();
+    });
+    return;
+  }
+
+  const rowsHtml = sorted.map((t, idx) => {
+    const rankNum = idx + 1;
+    const matches = t.stats?.matchesPlayed || 0;
+    const wins = t.stats?.wins || 0;
+    const wr = matches ? Math.round((wins / matches) * 100) : 0;
+    const membersCount = t.members ? t.members.length : 1;
+    const achs = Array.isArray(t.achievements) ? t.achievements : [];
+    const achHtml = achs.length
+      ? achs.slice(0, 2).map(a => `<span class="lb-ach-pill">${escapeHtml(a.name)}</span>`).join('') +
+        (achs.length > 2 ? `<span class="lb-ach-pill">+${achs.length - 2}</span>` : '')
+      : `<span class="lb-ach-none">None</span>`;
+
+    const rowTopClass = rankNum <= 3 ? `lb-row-top-${rankNum}` : '';
+    const rankTopClass = rankNum <= 3 ? `top-${rankNum}` : '';
+
+    return `
+      <tr class="${rowTopClass}">
+        <td data-col="rank" data-label="Rank">
+          <span class="lb-rank-num ${rankTopClass}">#${rankNum}</span>
+        </td>
+        <td data-col="squad" data-label="Squad">
+          <div class="lb-squad-cell">
+            <div class="lb-logo">${renderTeamLogoHtml(t, t.name)}</div>
+            <div class="lb-squad-info">
+              <button type="button" class="lb-squad-btn" data-tid="${escapeHtml(t.id)}">${escapeHtml(t.name)}</button>
+              <div class="lb-squad-meta">${escapeHtml(t.region || 'Global')} · Lvl ${t.level || 1} · ${membersCount} player${membersCount !== 1 ? 's' : ''}</div>
+            </div>
+          </div>
+        </td>
+        <td data-col="game" data-label="Game">
+          <span class="lb-game-pill">${escapeHtml(t.game || 'Esports')}</span>
+        </td>
+        <td data-col="record" data-label="Record" class="lb-col-num">
+          <span class="lb-stat-main">${wins}W / ${matches}M</span>
+          <span class="lb-stat-sub">${t.stats?.tournamentsPlayed || 0} tourneys</span>
+        </td>
+        <td data-col="winrate" data-label="Win Rate" class="lb-col-num">
+          <span class="lb-stat-main">${wr}%</span>
+          <span class="lb-stat-sub">${t.rankRequirement || 'Any'}</span>
+        </td>
+        <td data-col="achievements" data-label="Achievements">
+          <div class="lb-achievements-list">${achHtml}</div>
+        </td>
+        <td data-col="xp" data-label="Weekly XP" class="lb-col-num">
+          <span class="lb-xp-val">${(t.weeklyXp || 0).toLocaleString()} XP</span>
+          <span class="lb-xp-lbl">Lvl ${t.level || 1}</span>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <table class="leaderboard-table" aria-label="Weekly Squad Leaderboard">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Squad</th>
+          <th>Game</th>
+          <th class="lb-col-num">Record</th>
+          <th class="lb-col-num">Win %</th>
+          <th>Achievements</th>
+          <th class="lb-col-num">Weekly XP</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+    </table>
+  `;
+
+  container.querySelectorAll('.lb-squad-btn').forEach(btn => {
+    btn.addEventListener('click', () => openTeamProfile(btn.dataset.tid));
+  });
 }
 
 function getInitials(name) {
@@ -432,40 +542,131 @@ function gameColor(g) {
 }
 
 // ========== RENDER MY TEAMS ==========
+function leaveTeam(teamId) {
+  const user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
+  const userId = user?.id || 'current_user';
+  const teams = STORE.teams;
+  const team = teams.find(t => t.id === teamId);
+  if (!team) return;
+
+  // Preserve permissions: leaders manage or edit via leader controls rather than leaving an orphaned squad
+  if (team.leaderId === userId) {
+    toast('Team leaders cannot leave their own squad without transferring leadership', 'warn');
+    return;
+  }
+
+  team.members = (team.members || []).filter(m => m.userId !== userId);
+  STORE.teams = teams;
+  addActivity(teamId, `${user?.username || 'A member'} left the squad`);
+  toast(`Left ${team.name}`, 'info');
+  renderMyTeams();
+  triggerCurrentFilters();
+  renderLeaderboard();
+}
+
 function renderMyTeams() {
   const grid = document.getElementById('myteams-grid');
   const empty = document.getElementById('myteams-empty');
+  const countLabel = document.getElementById('myteams-count-label');
+  if (!grid) return;
+
   const user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
   const userId = user?.id || 'current_user';
-  const mine = STORE.teams.filter(t => t.leaderId === userId || t.members.some(m => m.userId === userId));
-  document.getElementById('tab-myteams-badge').textContent = mine.length;
+  const mine = STORE.teams.filter(t => t.leaderId === userId || (t.members || []).some(m => m.userId === userId));
+
+  const badge = document.getElementById('tab-myteams-badge');
+  if (badge) badge.textContent = mine.length;
+  if (countLabel) countLabel.textContent = `${mine.length} squad${mine.length !== 1 ? 's' : ''}`;
+
   grid.innerHTML = '';
-  if (!mine.length) { empty.classList.remove('hidden'); return; }
-  empty.classList.add('hidden');
+  if (!mine.length) {
+    empty?.classList.remove('hidden');
+    return;
+  }
+  empty?.classList.add('hidden');
+
   mine.forEach(team => {
     const isLeader = team.leaderId === userId;
-    const wr = team.stats.matchesPlayed ? Math.round((team.stats.wins / team.stats.matchesPlayed) * 100) : 0;
+    const memberObj = (team.members || []).find(m => m.userId === userId);
+    const memberRole = memberObj?.role;
+    const roleLabel = isLeader
+      ? (memberRole ? `Leader · ${memberRole}` : 'Leader')
+      : (memberRole ? `Member · ${memberRole}` : 'Member');
+
+    const matches = team.stats?.matchesPlayed || 0;
+    const wins = team.stats?.wins || 0;
+    const wr = matches ? Math.round((wins / matches) * 100) : 0;
+    const memberCount = team.members ? team.members.length : 1;
+    const isRecruiting = Boolean(team.requiredRoles && team.requiredRoles.length > 0);
+
     const card = document.createElement('div');
     card.className = 'myteam-card';
+    card.dataset.tid = team.id;
+
     card.innerHTML = `
       <div class="myteam-card-header">
-        <div class="myteam-logo">${team.logo || '🎮'}</div>
-        <div>
-          <div class="myteam-name">${team.name}</div>
-          <span class="myteam-role-badge ${isLeader ? 'badge-leader' : 'badge-member'}">${isLeader ? '👑 Leader' : '⚔️ Member'}</span>
+        <div class="myteam-logo">${renderTeamLogoHtml(team, team.name)}</div>
+        <div class="myteam-identity">
+          <h3 class="myteam-name" title="${escapeHtml(team.name)}">${escapeHtml(team.name)}</h3>
+          <div class="myteam-sub">
+            <span class="team-card-game">${escapeHtml(team.game || 'Unspecified')}</span>
+            <span class="team-card-bullet">•</span>
+            <span class="team-card-members">${memberCount} player${memberCount !== 1 ? 's' : ''}</span>
+          </div>
+        </div>
+        <div class="myteam-badges-col">
+          <span class="recruitment-badge ${isRecruiting ? 'recruiting' : 'full'}">
+            ${isRecruiting ? 'Recruiting' : 'Roster Full'}
+          </span>
+          <span class="myteam-role-badge ${isLeader ? 'badge-leader' : 'badge-member'}">${escapeHtml(roleLabel)}</span>
         </div>
       </div>
-      <div class="myteam-stats">
-        <div class="tc-stat"><span class="tc-stat-val">${team.stats.matchesPlayed}</span><span class="tc-stat-label">Matches</span></div>
-        <div class="tc-stat"><span class="tc-stat-val">${team.stats.wins}</span><span class="tc-stat-label">Wins</span></div>
-        <div class="tc-stat"><span class="tc-stat-val">${wr}%</span><span class="tc-stat-label">Win %</span></div>
+
+      <div class="myteam-meta-row">
+        <span class="team-meta-pill" title="Team Rank Requirement">${escapeHtml(team.rankRequirement || 'Any Rank')}</span>
+        <span class="team-meta-pill" title="Region">${escapeHtml(team.region || 'Global')}</span>
+        <span class="team-meta-pill" title="Squad Level">Lvl ${team.level || 1}</span>
       </div>
+
+      <div class="myteam-stats">
+        <div class="tc-stat">
+          <span class="tc-stat-val">${matches}</span>
+          <span class="tc-stat-label">Matches</span>
+        </div>
+        <div class="tc-stat-divider"></div>
+        <div class="tc-stat">
+          <span class="tc-stat-val">${wins}</span>
+          <span class="tc-stat-label">Wins</span>
+        </div>
+        <div class="tc-stat-divider"></div>
+        <div class="tc-stat">
+          <span class="tc-stat-val">${wr}%</span>
+          <span class="tc-stat-label">Win %</span>
+        </div>
+      </div>
+
       <div class="myteam-actions">
-        <button class="cta-btn secondary-btn view-team-btn" data-id="${team.id}">View Team</button>
-        ${isLeader ? `<button class="cta-btn primary-btn manage-team-btn" data-id="${team.id}">Manage</button>` : ''}
-      </div>`;
-    card.querySelector('.view-team-btn').addEventListener('click', () => openTeamProfile(team.id));
-    card.querySelector('.manage-team-btn')?.addEventListener('click', () => { openTeamProfile(team.id); setTimeout(() => clickTPTab('manage'), 400); });
+        <button type="button" class="cta-btn secondary-btn view-team-btn" data-id="${escapeHtml(team.id)}">View Team</button>
+        ${isLeader
+          ? `<button type="button" class="cta-btn primary-btn manage-team-btn" data-id="${escapeHtml(team.id)}">Manage Team</button>`
+          : `<button type="button" class="cta-btn danger-outline-btn leave-team-btn" data-id="${escapeHtml(team.id)}">Leave Team</button>`}
+      </div>
+    `;
+
+    card.querySelector('.view-team-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTeamProfile(team.id);
+    });
+    card.querySelector('.manage-team-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTeamProfile(team.id);
+      clickTPTab('manage');
+    });
+    card.querySelector('.leave-team-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      leaveTeam(team.id);
+    });
+
     grid.appendChild(card);
   });
 }
@@ -479,63 +680,96 @@ function openTeamProfile(id) {
   const user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
   const userId = user?.id || 'current_user';
   const isLeader = team.leaderId === userId;
-  const isMember = team.members.some(m => m.userId === userId);
-  const wr = team.stats.matchesPlayed ? Math.round((team.stats.wins / team.stats.matchesPlayed) * 100) : 0;
+  const members = Array.isArray(team.members) ? team.members : [];
+  const isMember = members.some(m => m.userId === userId);
+  const stats = team.stats || { matchesPlayed: 0, wins: 0, tournamentsPlayed: 0 };
+  const wr = stats.matchesPlayed ? Math.round((stats.wins / stats.matchesPlayed) * 100) : 0;
+  const requiredRoles = Array.isArray(team.requiredRoles) ? team.requiredRoles : [];
+  const isRecruiting = requiredRoles.length > 0;
 
-  document.getElementById('tp-name').textContent = team.name;
-  document.getElementById('tp-game').textContent = team.game;
-  document.getElementById('tp-region').textContent = team.region;
-  document.getElementById('tp-rank-badge').textContent = team.rankRequirement;
-  document.getElementById('tp-privacy-badge').textContent = team.privacy.toUpperCase();
+  document.getElementById('tp-name').textContent = team.name || 'Squad';
+  document.getElementById('tp-game').textContent = team.game || '—';
+  document.getElementById('tp-region').textContent = team.region || '—';
+  const memberCountEl = document.getElementById('tp-member-count');
+  if (memberCountEl) memberCountEl.textContent = `${members.length} player${members.length !== 1 ? 's' : ''}`;
+
+  const recruitBadge = document.getElementById('tp-recruit-badge');
+  if (recruitBadge) {
+    recruitBadge.textContent = isRecruiting ? 'Recruiting' : 'Roster Full';
+    recruitBadge.className = `recruitment-badge ${isRecruiting ? 'recruiting' : 'full'}`;
+  }
+
+  document.getElementById('tp-rank-badge').textContent = team.rankRequirement || 'Any Rank';
+  document.getElementById('tp-privacy-badge').textContent = (team.privacy || 'public').toUpperCase();
   document.getElementById('tp-level-badge').textContent = `LVL ${team.level || 1}`;
   const currXp = (team.xp || 0) % 100;
   document.getElementById('tp-xp-text').textContent = `${currXp} / 100`;
   document.getElementById('tp-xp-fill').style.width = `${currXp}%`;
-  document.getElementById('tp-logo').innerHTML = (team.logoData && (team.logoData.startsWith('data:') || team.logoData.startsWith('http')))
-    ? `<img src="${team.logoData}" alt="${team.name}">`
-    : `<span class="team-initials">${getInitials(team.name)}</span>`;
-  document.getElementById('tp-hero-bg').style.background = `linear-gradient(135deg,${gameColor(team.game)}15,var(--color-bg-base))`;
-  document.getElementById('tps-matches').textContent = team.stats.matchesPlayed;
-  document.getElementById('tps-wins').textContent = team.stats.wins;
+  document.getElementById('tp-logo').innerHTML = renderTeamLogoHtml(team, team.name);
+  document.getElementById('tps-matches').textContent = stats.matchesPlayed || 0;
+  document.getElementById('tps-wins').textContent = stats.wins || 0;
   document.getElementById('tps-winrate').textContent = wr + '%';
-  document.getElementById('tps-tournaments').textContent = team.stats.tournamentsPlayed;
+  document.getElementById('tps-tournaments').textContent = stats.tournamentsPlayed || 0;
   document.getElementById('tp-description').textContent = team.description || 'No description provided.';
-  document.getElementById('tp-leader-actions').style.display = isLeader ? 'block' : 'none';
-  document.getElementById('tp-manage-tab').style.display = isLeader ? 'block' : 'none';
+
+  const overviewGrid = document.getElementById('tp-overview-grid');
+  if (overviewGrid) {
+    const ovItems = [
+      { label: 'Region', val: team.region || 'Global' },
+      { label: 'Rank Req.', val: team.rankRequirement || 'Any Rank' },
+      { label: 'Visibility', val: (team.privacy || 'public') === 'private' ? 'Private' : 'Public' },
+      { label: 'Recruitment', val: isRecruiting ? `Open (${requiredRoles.length} roles)` : 'Roster Full' }
+    ];
+    overviewGrid.innerHTML = ovItems.map(item => `
+      <div class="tp-overview-cell">
+        <span class="tp-ov-label">${escapeHtml(item.label)}</span>
+        <span class="tp-ov-val">${escapeHtml(item.val)}</span>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('tp-leader-actions')?.classList.toggle('is-hidden', !isLeader);
+  document.getElementById('tp-manage-tab')?.classList.toggle('is-hidden', !isLeader);
 
   // Roster
   const roster = document.getElementById('tp-roster');
-  roster.innerHTML = team.members.map(m => `
+  roster.innerHTML = members.map(m => `
     <div class="roster-member">
-      <div class="roster-avatar">${m.username[0]}</div>
+      <div class="roster-avatar">${escapeHtml(getInitials(m.username || 'Player'))}</div>
       <div>
-        <div class="roster-name">${m.username} ${m.userId === team.leaderId ? '<span class="roster-leader-tag">Leader</span>':''}</div>
-        <div class="roster-role">${m.role || 'Player'}</div>
+        <div class="roster-name">${escapeHtml(m.username || 'Player')} ${m.userId === team.leaderId ? '<span class="roster-leader-tag">Leader</span>':''}</div>
+        <div class="roster-role">${escapeHtml(m.role || 'Player')}</div>
       </div>
     </div>`).join('');
 
-  // Required roles
+  // Required roles (Recruitment info)
   const roleSection = document.getElementById('tp-required-roles-section');
   const roleList = document.getElementById('tp-roles-list');
-  if (team.requiredRoles.length) {
-    roleSection.style.display = '';
-    roleList.innerHTML = team.requiredRoles.map(r => `<span class="open-role-pill">+ ${r}</span>`).join('');
-  } else { roleSection.style.display = 'none'; }
+  if (roleSection && roleList) {
+    roleSection.classList.remove('is-hidden');
+    if (requiredRoles.length) {
+      roleList.innerHTML = requiredRoles.map(r => `<span class="open-role-pill">${escapeHtml(r)}</span>`).join('');
+    } else {
+      roleList.innerHTML = `<span class="role-none-text">Roster full — no open role requirements right now.</span>`;
+    }
+  }
 
   // Achievements
   const achGrid = document.getElementById('tp-achievements-grid');
   const achEmpty = document.getElementById('tp-achievements-empty');
-  if (team.achievements.length) {
+  const achievements = Array.isArray(team.achievements) ? team.achievements : [];
+  if (achievements.length) {
     achEmpty.classList.add('hidden');
-    achGrid.innerHTML = team.achievements.map(a => `<div class="achievement-badge"><span class="ach-icon">${a.icon}</span><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div></div>`).join('');
+    achGrid.innerHTML = achievements.map(a => `<div class="achievement-badge"><div class="ach-name">${escapeHtml(a.name)}</div><div class="ach-desc">${escapeHtml(a.desc || '')}</div></div>`).join('');
   } else { achEmpty.classList.remove('hidden'); achGrid.innerHTML = ''; }
 
   // Match History
   const histList = document.getElementById('tp-match-history');
   const histEmpty = document.getElementById('tp-history-empty');
-  if (team.matchHistory.length) {
+  const matchHistory = Array.isArray(team.matchHistory) ? team.matchHistory : [];
+  if (matchHistory.length) {
     histEmpty.classList.add('hidden');
-    histList.innerHTML = team.matchHistory.map(m => `<div class="match-history-item"><span class="mh-result ${m.result==='win'?'mh-win':'mh-loss'}">${m.result.toUpperCase()}</span><span class="mh-map">${m.map}</span><span class="mh-score">${m.score}</span><span class="mh-date">${m.date}</span></div>`).join('');
+    histList.innerHTML = matchHistory.map(m => `<div class="match-history-item"><span class="mh-result ${m.result==='win'?'mh-win':'mh-loss'}">${escapeHtml((m.result || 'match').toUpperCase())}</span><span class="mh-map">${escapeHtml(m.map || '—')}</span><span class="mh-score">${escapeHtml(m.score || '—')}</span><span class="mh-date">${escapeHtml(m.date || '')}</span></div>`).join('');
   } else { histEmpty.classList.remove('hidden'); histList.innerHTML = ''; }
 
   // Activity Feed
@@ -544,18 +778,34 @@ function openTeamProfile(id) {
   const acts = STORE.activities.filter(a => a.teamId === id).slice(0, 20);
   if (acts.length) {
     actEmpty.classList.add('hidden');
-    actList.innerHTML = acts.map(a => `<div style="background:rgba(255,255,255,0.05);padding:10px;border-radius:6px;border-left:3px solid var(--color-primary);"><div style="font-size:0.9rem">${a.message}</div><div style="font-size:0.7rem;color:#aaa;margin-top:4px">${new Date(a.timestamp).toLocaleString()}</div></div>`).join('');
+    actList.innerHTML = acts.map(a => `<div class="activity-item"><div class="activity-item-msg">${escapeHtml(a.message)}</div><div class="activity-item-time">${escapeHtml(new Date(a.timestamp).toLocaleString())}</div></div>`).join('');
   } else { actEmpty.classList.remove('hidden'); actList.innerHTML = ''; }
 
-  // Join button
-  const footer = document.getElementById('tp-footer-actions');
+  // Footer actions (Join / Leave / Close)
   const joinBtn = document.getElementById('tp-join-btn');
-  if (isMember || isLeader) {
-    footer.style.display = 'none';
+  const leaveBtn = document.getElementById('tp-leave-footer-btn');
+  if (isLeader) {
+    joinBtn?.classList.add('is-hidden');
+    leaveBtn?.classList.add('is-hidden');
+  } else if (isMember) {
+    joinBtn?.classList.add('is-hidden');
+    leaveBtn?.classList.remove('is-hidden');
+    if (leaveBtn) {
+      leaveBtn.onclick = () => {
+        leaveTeam(id);
+        closeModal('team-profile-modal');
+      };
+    }
   } else {
-    footer.style.display = 'block';
-    joinBtn.textContent = '⚔️ Request to Join';
-    joinBtn.onclick = () => { sendJoinRequest(id); document.getElementById('team-profile-modal').classList.remove('active'); };
+    leaveBtn?.classList.add('is-hidden');
+    joinBtn?.classList.remove('is-hidden');
+    if (joinBtn) {
+      joinBtn.textContent = (team.privacy || 'public') === 'private' ? 'Request to Join' : 'Join Team';
+      joinBtn.onclick = () => {
+        sendJoinRequest(id);
+        closeModal('team-profile-modal');
+      };
+    }
   }
 
   // Simulate buttons (leader)
@@ -568,15 +818,20 @@ function openTeamProfile(id) {
   if (manualMatch) manualMatch.onclick = () => logManualMatch(id, false);
   if (manualWin) manualWin.onclick = () => logManualMatch(id, true);
 
-  // Reset to roster tab
+  // Reset to roster tab & scroll body top
   clickTPTab('roster');
-  document.getElementById('team-profile-modal').classList.add('active');
+  const scrollBody = document.querySelector('#team-profile-modal .tp-scroll-body');
+  if (scrollBody) scrollBody.scrollTop = 0;
+  openModal('team-profile-modal');
 }
 
 function clickTPTab(name) {
-  document.querySelectorAll('.tp-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tp-tab').forEach(t => {
+    const isSelected = t.dataset.tptab === name;
+    t.classList.toggle('active', isSelected);
+    t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+  });
   document.querySelectorAll('.tp-tab-content').forEach(c => c.classList.remove('active'));
-  document.querySelector(`.tp-tab[data-tptab="${name}"]`)?.classList.add('active');
   document.getElementById('tptab-' + name)?.classList.add('active');
 }
 
@@ -602,14 +857,33 @@ function sendJoinRequest(teamId) {
 function sendInvite(playerId, teamId) {
   const player = MOCK_PLAYERS.find(p => p.id === playerId);
   const team = STORE.teams.find(t => t.id === teamId);
-  if (!player || !team) return;
+  if (!player || !team) return false;
   const invites = STORE.invites;
-  if (invites.find(i => i.playerId === playerId && i.teamId === teamId)) { toast('Already invited this player', 'warn'); return; }
-  invites.push({ id: uid(), teamId, teamName: team.name, teamLogo: team.logo, playerId, playerName: player.username, status: 'pending', createdAt: new Date().toISOString() });
+  if (invites.find(i => i.playerId === playerId && i.teamId === teamId)) {
+    toast('Already invited this player', 'warn');
+    return false;
+  }
+  const leaderMember = (team.members || []).find(m => m.userId === team.leaderId);
+  const inviterName = leaderMember?.username || JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null')?.username || 'Team Leader';
+  invites.push({
+    id: uid(),
+    teamId,
+    teamName: team.name,
+    teamLogo: team.logo,
+    game: team.game,
+    inviterName,
+    playerId,
+    playerName: player.username,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  });
   STORE.invites = invites;
   addNotification(playerId, `You have a new invite to join ${team.name}!`);
-  toast(`Invited ${player.username} to ${team.name}!`, 'success');
-  renderInviteSearch(document.getElementById('invite-search-input').value, teamId);
+  toast(`Invited ${player.username} to ${team.name}`, 'success');
+  updateInviteBadge();
+  const inviteSearchInput = document.getElementById('invite-search-input');
+  if (inviteSearchInput) renderInviteSearch(inviteSearchInput.value, teamId);
+  return true;
 }
 
 // ========== INVITE SEARCH ==========
@@ -617,14 +891,14 @@ function renderInviteSearch(query, teamId) {
   const container = document.getElementById('invite-search-results');
   if (!query.trim()) { container.innerHTML = ''; return; }
   const results = MOCK_PLAYERS.filter(p => p.username.toLowerCase().includes(query.toLowerCase())).slice(0, 5);
-  if (!results.length) { container.innerHTML = '<div style="color:var(--text-muted);font-size:.85rem;padding:10px">No players found</div>'; return; }
+  if (!results.length) { container.innerHTML = '<div class="invite-empty-msg">No players found</div>'; return; }
   container.innerHTML = results.map(p => {
     const invited = STORE.invites.find(i => i.playerId === p.id && i.teamId === teamId);
     return `<div class="invite-result-row">
-      <div class="invite-result-avatar">${p.username[0]}</div>
-      <span class="invite-result-name">${p.username} <span style="font-size:.75rem;color:var(--text-muted)">${p.role} · ${p.rank}</span></span>
-      <button class="cta-btn ${invited?'secondary-btn':'primary-btn'} invite-result-btn" data-pid="${p.id}" ${invited?'disabled':''}>
-        ${invited ? '✓ Invited' : 'Invite'}
+      <div class="invite-result-avatar">${escapeHtml(getInitials(p.username))}</div>
+      <span class="invite-result-name">${escapeHtml(p.username)} <span class="invite-result-meta">${escapeHtml(p.role)} · ${escapeHtml(p.rank)}</span></span>
+      <button type="button" class="cta-btn ${invited?'secondary-btn':'primary-btn'} invite-result-btn" data-pid="${escapeHtml(p.id)}" ${invited?'disabled':''}>
+        ${invited ? 'Invited' : 'Invite'}
       </button>
     </div>`;
   }).join('');
@@ -642,94 +916,240 @@ document.getElementById('invite-search-input').addEventListener('input', e => {
 });
 
 // ========== RENDER INVITES TAB ==========
+let currentInviteStatusFilter = 'all';
+
 function renderInvites() {
-  // Outgoing join requests
+  const teamsList = STORE.teams;
+
+  // 1. Outgoing join requests sent
   const reqList = document.getElementById('requests-list');
   const reqs = STORE.requests;
-  reqList.innerHTML = reqs.length ? reqs.map(r => `
-    <div class="request-card">
-      <div class="invite-logo">${r.teamLogo || '🎮'}</div>
-      <div class="invite-info">
-        <div class="invite-team-name">${r.teamName}</div>
-        <div class="invite-meta">Join request sent</div>
-      </div>
-      <span class="status-badge status-${r.status}">${r.status.toUpperCase()}</span>
-    </div>`).join('') : '<div class="empty-invites"><span class="empty-invites-icon">📭</span>No join requests sent yet</div>';
+  if (reqList) {
+    reqList.innerHTML = reqs.length ? reqs.map(r => {
+      const team = teamsList.find(t => t.id === r.teamId);
+      const gameName = r.game || team?.game || '';
+      const dateStr = formatDateShort(r.createdAt);
+      const statusText = r.status === 'rejected' ? 'Declined' : (r.status ? r.status.charAt(0).toUpperCase() + r.status.slice(1) : 'Pending');
+      return `
+        <div class="request-card">
+          <div class="invite-logo">${renderTeamLogoHtml(team || { name: r.teamName }, r.teamName)}</div>
+          <div class="invite-info">
+            <div class="invite-title-row">
+              <span class="invite-team-name">${escapeHtml(r.teamName)}</span>
+              ${gameName ? `<span class="invite-game-tag">${escapeHtml(gameName)}</span>` : ''}
+            </div>
+            <div class="invite-meta">
+              <span>Join request submitted</span>
+              ${dateStr ? `<span class="invite-meta-sep">•</span><span>${escapeHtml(dateStr)}</span>` : ''}
+            </div>
+          </div>
+          <span class="status-badge status-${escapeHtml(r.status || 'pending')}">${escapeHtml(statusText)}</span>
+        </div>`;
+    }).join('') : `
+      <div class="empty-invites">
+        <svg class="empty-invites-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+        <span>No join requests sent yet</span>
+      </div>`;
+  }
 
-  // Incoming team invites received
+  // 2. Team Invitations (Pending, Accepted, Declined states)
   const invList = document.getElementById('invites-list');
-  const allInvites = STORE.invites.filter(i => i.status === 'pending');
-  invList.innerHTML = allInvites.length ? allInvites.map(inv => `
-    <div class="invite-card" id="invite-${inv.id}">
-      <div class="invite-logo">${inv.teamLogo || '🎮'}</div>
-      <div class="invite-info">
-        <div class="invite-team-name">${inv.teamName}</div>
-        <div class="invite-meta">${inv.playerName} — Invited to join</div>
-      </div>
-      <div class="invite-actions">
-        <button class="cta-btn primary-btn accept-invite" data-id="${inv.id}" style="padding:8px 14px;font-size:.8rem">Accept</button>
-        <button class="cta-btn secondary-btn reject-invite" data-id="${inv.id}" style="padding:8px 14px;font-size:.8rem">Reject</button>
-      </div>
-    </div>`).join('') : '<div class="empty-invites"><span class="empty-invites-icon">📬</span>No pending invites</div>';
+  const allInvites = STORE.invites;
+  const counts = {
+    all: allInvites.length,
+    pending: allInvites.filter(i => i.status === 'pending').length,
+    accepted: allInvites.filter(i => i.status === 'accepted').length,
+    declined: allInvites.filter(i => i.status === 'declined' || i.status === 'rejected').length
+  };
 
-  // Incoming join requests (for team leaders)
+  Object.entries(counts).forEach(([key, val]) => {
+    const countEl = document.getElementById(`inv-count-${key}`);
+    if (countEl) countEl.textContent = val;
+  });
+
+  document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.invStatus === currentInviteStatusFilter);
+  });
+
+  let filteredInvites = allInvites.slice();
+  if (currentInviteStatusFilter === 'pending') {
+    filteredInvites = filteredInvites.filter(i => i.status === 'pending');
+  } else if (currentInviteStatusFilter === 'accepted') {
+    filteredInvites = filteredInvites.filter(i => i.status === 'accepted');
+  } else if (currentInviteStatusFilter === 'declined') {
+    filteredInvites = filteredInvites.filter(i => i.status === 'declined' || i.status === 'rejected');
+  }
+
+  // Sort pending first, then by newest createdAt
+  const statusPriority = { pending: 0, accepted: 1, declined: 2, rejected: 2 };
+  filteredInvites.sort((a, b) => {
+    const pDiff = (statusPriority[a.status] ?? 3) - (statusPriority[b.status] ?? 3);
+    if (pDiff !== 0) return pDiff;
+    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+  });
+
+  if (invList) {
+    if (filteredInvites.length) {
+      invList.innerHTML = filteredInvites.map(inv => {
+        const team = teamsList.find(t => t.id === inv.teamId);
+        const gameName = inv.game || team?.game || 'Esports';
+        const leaderFromTeam = team?.members?.find(m => m.userId === team.leaderId)?.username;
+        const inviterLabel = inv.inviterName || leaderFromTeam || 'Team Captain';
+        const dateStr = formatDateShort(inv.createdAt);
+        const normStatus = inv.status === 'rejected' ? 'declined' : (inv.status || 'pending');
+
+        const rightControls = normStatus === 'pending'
+          ? `
+            <div class="invite-actions">
+              <button type="button" class="cta-btn primary-btn accept-invite" data-id="${escapeHtml(inv.id)}">Accept</button>
+              <button type="button" class="cta-btn danger-outline-btn reject-invite" data-id="${escapeHtml(inv.id)}">Decline</button>
+            </div>`
+          : `<span class="status-badge status-${escapeHtml(normStatus)}">${normStatus === 'accepted' ? 'Accepted' : 'Declined'}</span>`;
+
+        return `
+          <div class="invite-card" id="invite-${escapeHtml(inv.id)}" data-status="${escapeHtml(normStatus)}">
+            <div class="invite-logo">${renderTeamLogoHtml(team || { name: inv.teamName }, inv.teamName)}</div>
+            <div class="invite-info">
+              <div class="invite-title-row">
+                <span class="invite-team-name">${escapeHtml(inv.teamName || team?.name || 'Squad')}</span>
+                <span class="invite-game-tag">${escapeHtml(gameName)}</span>
+              </div>
+              <div class="invite-meta">
+                <span class="invite-meta-item">Invited by ${escapeHtml(inviterLabel)}</span>
+                ${inv.playerName ? `<span class="invite-meta-item">Player: ${escapeHtml(inv.playerName)}</span>` : ''}
+                ${dateStr ? `<span class="invite-meta-item">${escapeHtml(dateStr)}</span>` : ''}
+              </div>
+            </div>
+            ${rightControls}
+          </div>`;
+      }).join('');
+    } else {
+      const emptyLabels = {
+        all: 'No invitations yet',
+        pending: 'No pending invitations',
+        accepted: 'No accepted invitations',
+        declined: 'No declined invitations'
+      };
+      invList.innerHTML = `
+        <div class="empty-invites">
+          <svg class="empty-invites-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          <span>${emptyLabels[currentInviteStatusFilter] || 'No invitations'}</span>
+        </div>`;
+    }
+  }
+
+  // 3. Incoming join requests (strictly for teams led by current user)
   const user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
   const userId = user?.id || 'current_user';
-  const myLeadTeams = STORE.teams.filter(t => t.leaderId === userId).map(t => t.id);
+  const myLeadTeams = teamsList.filter(t => t.leaderId === userId).map(t => t.id);
   const incoming = STORE.requests.filter(r => myLeadTeams.includes(r.teamId) && r.status === 'pending');
   const inList = document.getElementById('incoming-requests-list');
-  inList.innerHTML = incoming.length ? incoming.map(r => `
-    <div class="invite-card" id="req-${r.id}">
-      <div class="invite-logo">👤</div>
-      <div class="invite-info">
-        <div class="invite-team-name">${r.username}</div>
-        <div class="invite-meta">Wants to join ${r.teamName}</div>
-      </div>
-      <div class="invite-actions">
-        <button class="cta-btn primary-btn accept-req" data-id="${r.id}" style="padding:8px 14px;font-size:.8rem">Accept</button>
-        <button class="cta-btn secondary-btn reject-req" data-id="${r.id}" style="padding:8px 14px;font-size:.8rem">Reject</button>
-      </div>
-    </div>`).join('') : '<div class="empty-invites"><span class="empty-invites-icon">🏴</span>No incoming requests</div>';
+  if (inList) {
+    inList.innerHTML = incoming.length ? incoming.map(r => {
+      const team = teamsList.find(t => t.id === r.teamId);
+      const dateStr = formatDateShort(r.createdAt);
+      return `
+        <div class="invite-card" id="req-${escapeHtml(r.id)}">
+          <div class="invite-logo"><span class="team-initials">${escapeHtml(getInitials(r.username || 'Player'))}</span></div>
+          <div class="invite-info">
+            <div class="invite-title-row">
+              <span class="invite-team-name">${escapeHtml(r.username)}</span>
+              ${team?.game ? `<span class="invite-game-tag">${escapeHtml(team.game)}</span>` : ''}
+            </div>
+            <div class="invite-meta">
+              <span>Wants to join ${escapeHtml(r.teamName)}</span>
+              ${dateStr ? `<span class="invite-meta-sep">•</span><span>${escapeHtml(dateStr)}</span>` : ''}
+            </div>
+          </div>
+          <div class="invite-actions">
+            <button type="button" class="cta-btn primary-btn accept-req" data-id="${escapeHtml(r.id)}">Accept</button>
+            <button type="button" class="cta-btn danger-outline-btn reject-req" data-id="${escapeHtml(r.id)}">Decline</button>
+          </div>
+        </div>`;
+    }).join('') : `
+      <div class="empty-invites">
+        <svg class="empty-invites-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+        <span>No incoming join requests</span>
+      </div>`;
+  }
 
-  // Accept/Reject invite listeners
+  // Accept/Decline invite listeners
   document.querySelectorAll('.accept-invite').forEach(btn => btn.addEventListener('click', () => {
-    const invs = STORE.invites; const inv = invs.find(i => i.id === btn.dataset.id);
-    if (inv) { inv.status = 'accepted'; STORE.invites = invs; toast(`Joined ${inv.teamName}!`, 'success'); renderInvites(); }
-  }));
-  document.querySelectorAll('.reject-invite').forEach(btn => btn.addEventListener('click', () => {
-    const invs = STORE.invites.filter(i => i.id !== btn.dataset.id);
-    STORE.invites = invs; toast('Invite declined', 'info'); renderInvites();
+    const invs = STORE.invites;
+    const inv = invs.find(i => i.id === btn.dataset.id);
+    if (inv) {
+      inv.status = 'accepted';
+      STORE.invites = invs;
+      toast(`Accepted invitation to ${inv.teamName}`, 'success');
+      renderInvites();
+    }
   }));
 
-  // Accept/Reject join request (leader)
+  document.querySelectorAll('.reject-invite').forEach(btn => btn.addEventListener('click', () => {
+    const invs = STORE.invites;
+    const inv = invs.find(i => i.id === btn.dataset.id);
+    if (inv) {
+      inv.status = 'declined';
+      STORE.invites = invs;
+      toast(`Declined invitation from ${inv.teamName}`, 'info');
+      renderInvites();
+    }
+  }));
+
+  // Accept/Decline join request (team leader)
   document.querySelectorAll('.accept-req').forEach(btn => btn.addEventListener('click', () => {
-    const reqs = STORE.requests; const req = reqs.find(r => r.id === btn.dataset.id);
+    const reqs = STORE.requests;
+    const req = reqs.find(r => r.id === btn.dataset.id);
     if (req) {
       req.status = 'accepted';
-      const teams = STORE.teams; const team = teams.find(t => t.id === req.teamId);
+      const teams = STORE.teams;
+      const team = teams.find(t => t.id === req.teamId);
       if (team && !team.members.some(m => m.userId === req.userId)) {
         team.members.push({ userId: req.userId, username: req.username, role: 'Player', joinedAt: new Date().toISOString() });
         STORE.teams = teams;
       }
-      STORE.requests = reqs; toast(`${req.username} added to team!`, 'success'); renderInvites();
+      STORE.requests = reqs;
+      toast(`${req.username} added to ${req.teamName}`, 'success');
+      renderInvites();
+      renderMyTeams();
+      triggerCurrentFilters();
     }
   }));
+
   document.querySelectorAll('.reject-req').forEach(btn => btn.addEventListener('click', () => {
-    const reqs = STORE.requests; const req = reqs.find(r => r.id === btn.dataset.id);
-    if (req) { req.status = 'rejected'; STORE.requests = reqs; toast('Request rejected', 'info'); renderInvites(); }
+    const reqs = STORE.requests;
+    const req = reqs.find(r => r.id === btn.dataset.id);
+    if (req) {
+      req.status = 'rejected';
+      STORE.requests = reqs;
+      toast('Request declined', 'info');
+      renderInvites();
+    }
   }));
 
   updateInviteBadge();
 }
 
-function updateInviteBadge() {
-  const badge = document.getElementById('tab-invites-badge');
-  const count = STORE.invites.filter(i => i.status==='pending').length + STORE.requests.filter(r => r.status==='pending').length;
-  badge.textContent = count;
-  badge.style.display = count > 0 ? 'inline-block' : 'none';
+function initInvitesAndLeaderboard() {
+  document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentInviteStatusFilter = btn.dataset.invStatus || 'all';
+      renderInvites();
+    });
+  });
+
+  document.getElementById('leaderboard-filter-game')?.addEventListener('change', renderLeaderboard);
 }
 
-// ========== SMART MATCHING ==========
+function updateInviteBadge() {
+  const badge = document.getElementById('tab-invites-badge');
+  if (!badge) return;
+  const count = STORE.invites.filter(i => i.status === 'pending').length + STORE.requests.filter(r => r.status === 'pending').length;
+  badge.textContent = count;
+  badge.classList.toggle('is-hidden', count === 0);
+}
+
+// ========== SMART MATCHING & FIND TEAMMATES ==========
 function matchScore(player, profile) {
   let score = 0;
   if (!profile) return Math.floor(Math.random() * 40 + 30);
@@ -744,143 +1164,458 @@ function matchScore(player, profile) {
   return Math.min(score, 100);
 }
 
-function renderPlayers() {
-  const profile = STORE.profile;
-  const filterGame = document.getElementById('match-filter-game').value;
-  const filterRegion = document.getElementById('match-filter-region').value;
-  const filterRole = document.getElementById('match-filter-role').value;
+function getMyLedTeams() {
+  const userId = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null')?.id || 'current_user';
+  return STORE.teams.filter(t => t.leaderId === userId);
+}
 
-  let players = MOCK_PLAYERS.slice();
-  if (filterGame) players = players.filter(p => p.game === filterGame);
-  if (filterRegion) players = players.filter(p => p.region === filterRegion);
-  if (filterRole) players = players.filter(p => p.role === filterRole);
+function isPlayerInvited(playerId, ledTeams) {
+  if (!ledTeams || !ledTeams.length) return false;
+  const teamIds = ledTeams.map(t => t.id);
+  return STORE.invites.some(inv => inv.playerId === playerId && teamIds.includes(inv.teamId));
+}
 
-  players = players.map(p => ({ ...p, score: matchScore(p, profile) })).sort((a, b) => b.score - a.score);
-  const countLabel = document.getElementById('match-count-label');
-  if (countLabel) {
-    countLabel.textContent = `${players.length} player${players.length !== 1 ? 's' : ''} available`;
+function getCurrentMatchFilters() {
+  return {
+    search: document.getElementById('find-player-search')?.value.trim() || '',
+    game: document.getElementById('match-filter-game')?.value || '',
+    region: document.getElementById('match-filter-region')?.value || '',
+    rank: document.getElementById('match-filter-rank')?.value || '',
+    role: document.getElementById('match-filter-role')?.value || '',
+    playstyle: document.getElementById('match-filter-playstyle')?.value || '',
+    voice: document.getElementById('match-filter-voice')?.value || '',
+    sort: document.getElementById('match-sort')?.value || 'score'
+  };
+}
+
+function updateMatchFilterVisuals(filters) {
+  const sidebarSelects = [
+    'match-filter-game',
+    'match-filter-region',
+    'match-filter-rank',
+    'match-filter-role',
+    'match-filter-playstyle',
+    'match-filter-voice'
+  ];
+
+  let activeSidebarCount = 0;
+  sidebarSelects.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const active = Boolean(el.value);
+    el.classList.toggle('filter-active', active);
+    if (active) activeSidebarCount++;
+  });
+
+  const mobileCountBadge = document.getElementById('find-mobile-filter-count');
+  if (mobileCountBadge) {
+    mobileCountBadge.textContent = activeSidebarCount;
+    mobileCountBadge.classList.toggle('is-hidden', activeSidebarCount === 0);
   }
 
-  const grid = document.getElementById('players-grid');
-  grid.innerHTML = '';
+  const searchClear = document.getElementById('find-search-clear');
+  if (searchClear) {
+    searchClear.classList.toggle('is-hidden', !filters.search);
+  }
 
-  if (!players.length) {
-    grid.innerHTML = `
-      <div class="empty-players-state">
-        <div class="empty-players-icon">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="8" y1="12" x2="16" y2="12"></line>
-          </svg>
-        </div>
-        <h4 class="empty-players-title">No matching players found</h4>
-        <p class="empty-players-sub">Try broadening your match filters or select All Games / All Roles.</p>
-        <button type="button" class="cta-btn secondary-btn" onclick="resetMatchFilters()">Reset Filters</button>
-      </div>
-    `;
-    updateProfileCard();
+  const chipsContainer = document.getElementById('find-active-chips');
+  const clearAllLink = document.getElementById('find-clear-all-link');
+  if (!chipsContainer) return;
+
+  const filterLabels = {
+    search: 'Search',
+    game: 'Game',
+    region: 'Region',
+    rank: 'Rank',
+    role: 'Role',
+    playstyle: 'Playstyle',
+    voice: 'Voice'
+  };
+
+  const filterKeys = ['search', 'game', 'region', 'rank', 'role', 'playstyle', 'voice'];
+  const chips = [];
+  filterKeys.forEach(key => {
+    const val = filters[key];
+    if (val) {
+      let displayVal = val;
+      if (key === 'voice') displayVal = val === 'yes' ? 'Voice On' : 'No Voice';
+      chips.push({ key, label: filterLabels[key], val: displayVal });
+    }
+  });
+
+  if (clearAllLink) {
+    clearAllLink.classList.toggle('is-hidden', chips.length === 0);
+  }
+
+  if (!chips.length) {
+    chipsContainer.innerHTML = '';
     return;
   }
 
-  players.forEach(p => {
-    const isBest = p.score >= 80;
-    const isOnline = !!p.online;
-    const card = document.createElement('div');
-    card.className = 'player-card';
+  chipsContainer.innerHTML = chips.map(c => `
+    <span class="active-filter-chip" data-filter-key="${c.key}">
+      <span class="active-filter-chip-label">${c.label}:</span> ${escapeHtml(c.val)}
+      <button type="button" class="active-filter-remove" data-filter-key="${c.key}" aria-label="Remove ${c.label} filter">&times;</button>
+    </span>
+  `).join('');
 
-    // Highlight score badge
-    const scoreBadgeClass = p.score >= 80 ? 'score-high' : (p.score >= 60 ? 'score-mid' : 'score-low');
-
-    card.innerHTML = `
-      <div class="player-card-header">
-        <div class="player-avatar-wrap">
-          <div class="player-avatar">${p.username[0]}</div>
-          <span class="player-status-dot ${isOnline ? 'online' : 'offline'}" title="${isOnline ? 'Online now' : 'Offline'}"></span>
-        </div>
-        <div class="player-info-meta">
-          <div class="player-name-row">
-            <h4 class="player-name" title="${p.username}">${p.username}</h4>
-            <span class="player-presence-text ${isOnline ? 'online' : 'offline'}">${isOnline ? 'Online' : 'Offline'}</span>
-          </div>
-          <div class="player-game-row">
-            <span class="player-primary-game">${p.game}</span>
-            <span class="player-meta-bullet">•</span>
-            <span class="player-meta-role">${p.role}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="player-stats-compact">
-        <div class="player-stat-col">
-          <span class="player-stat-val">${p.kd.toFixed(1)}</span>
-          <span class="player-stat-label">K/D</span>
-        </div>
-        <div class="player-stat-divider"></div>
-        <div class="player-stat-col">
-          <span class="player-stat-val">${p.winRate}%</span>
-          <span class="player-stat-label">Win Rate</span>
-        </div>
-        <div class="player-stat-divider"></div>
-        <div class="player-stat-col">
-          <span class="player-stat-val" title="${p.rank}">${p.rank}</span>
-          <span class="player-stat-label">Rank</span>
-        </div>
-      </div>
-
-      <div class="player-compat-row">
-        <div class="compat-label-wrap">
-          <span class="compat-title">Match Compatibility</span>
-          <span class="compat-score-pill ${scoreBadgeClass}">${p.score}% ${isBest ? 'Match' : ''}</span>
-        </div>
-        <div class="compat-track">
-          <div class="compat-fill ${scoreBadgeClass}" style="width: ${p.score}%;"></div>
-        </div>
-      </div>
-
-      <div class="player-prefs-bar">
-        <span class="pref-badge" title="Region: ${p.region}">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-          ${p.region}
-        </span>
-        <span class="pref-badge" title="Playstyle: ${p.playstyle}">${p.playstyle}</span>
-        <span class="pref-badge ${p.voiceChat === 'yes' ? 'pref-vc-yes' : 'pref-vc-no'}" title="Voice Comms: ${p.voiceChat === 'yes' ? 'Available' : 'No VC'}">
-          ${p.voiceChat === 'yes' ? 'Mic Active' : 'No Voice'}
-        </span>
-      </div>
-
-      <div class="player-card-actions">
-        <button type="button" class="cta-btn primary-btn send-invite-player-btn" data-pid="${p.id}">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-          </svg>
-          <span>Send Invite</span>
-        </button>
-      </div>
-    `;
-
-    card.querySelector('.send-invite-player-btn').addEventListener('click', (e) => {
+  chipsContainer.querySelectorAll('.active-filter-remove').forEach(btn => {
+    btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const myTeams = STORE.teams.filter(t => t.leaderId === (JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null')?.id || 'current_user'));
-      if (!myTeams.length) {
-        toast('Create or lead a team first to invite teammates', 'warn');
-        return;
+      const key = btn.dataset.filterKey;
+      if (key === 'search') {
+        const searchEl = document.getElementById('find-player-search');
+        if (searchEl) searchEl.value = '';
+      } else {
+        const selectEl = document.getElementById(`match-filter-${key}`);
+        if (selectEl) selectEl.value = '';
       }
-      sendInvite(p.id, myTeams[0].id);
+      renderPlayers();
+    });
+  });
+}
+
+function showPlayersLoading() {
+  const grid = document.getElementById('players-grid');
+  if (!grid) return;
+  grid.setAttribute('aria-busy', 'true');
+  const skeletonMarkup = `
+    <div class="player-skeleton-card" aria-hidden="true">
+      <div class="psk-row">
+        <div class="psk-box psk-avatar"></div>
+        <div class="psk-lines">
+          <div class="psk-box psk-line-lg"></div>
+          <div class="psk-box psk-line-sm"></div>
+        </div>
+      </div>
+      <div class="psk-box psk-stats"></div>
+      <div class="psk-pills">
+        <div class="psk-box psk-pill"></div>
+        <div class="psk-box psk-pill"></div>
+      </div>
+      <div class="psk-btns">
+        <div class="psk-box psk-btn"></div>
+        <div class="psk-box psk-btn"></div>
+      </div>
+    </div>
+  `;
+  grid.innerHTML = skeletonMarkup.repeat(6);
+}
+
+function renderPlayersError(err) {
+  const grid = document.getElementById('players-grid');
+  if (!grid) return;
+  grid.setAttribute('aria-busy', 'false');
+  const countLabel = document.getElementById('match-count-label');
+  if (countLabel) countLabel.textContent = 'Error loading players';
+  grid.innerHTML = `
+    <div class="error-players-state" role="alert">
+      <div class="empty-players-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h4 class="empty-players-title">Unable to load teammates</h4>
+      <p class="empty-players-sub">${escapeHtml(err?.message || 'An unexpected issue occurred while loading player records.')}</p>
+      <button type="button" class="cta-btn secondary-btn" id="players-retry-btn">Try Again</button>
+    </div>
+  `;
+  document.getElementById('players-retry-btn')?.addEventListener('click', renderPlayers);
+}
+
+function openPlayerDetailModal(playerId) {
+  const player = MOCK_PLAYERS.find(item => item.id === playerId);
+  if (!player) return;
+
+  const modal = document.getElementById('view-player-modal');
+  if (!modal) return;
+
+  const profile = STORE.profile;
+  const safeName = player.username || 'Unknown Player';
+  const hasOnline = typeof player.online === 'boolean';
+  const hasKd = typeof player.kd === 'number' && Number.isFinite(player.kd);
+  const hasWr = typeof player.winRate === 'number' && Number.isFinite(player.winRate);
+  const score = matchScore(player, profile);
+
+  document.getElementById('vp-avatar').textContent = getInitials(safeName);
+  document.getElementById('vp-username').textContent = safeName;
+
+  const statusBadge = document.getElementById('vp-status-badge');
+  if (hasOnline) {
+    statusBadge.className = `vp-status-badge ${player.online ? 'online' : 'offline'}`;
+    statusBadge.textContent = player.online ? 'Online' : 'Offline';
+  } else {
+    statusBadge.className = 'vp-status-badge is-hidden';
+  }
+
+  document.getElementById('vp-sub').textContent = `${player.game || 'Unspecified'} · ${player.role || 'Flex'}`;
+  document.getElementById('vp-kd').textContent = hasKd ? player.kd.toFixed(1) : '—';
+  document.getElementById('vp-wr').textContent = hasWr ? `${player.winRate}%` : '—';
+  document.getElementById('vp-rank').textContent = player.rank || 'Unranked';
+
+  const voiceLabel = player.voiceChat === 'yes' ? 'Available' : (player.voiceChat === 'no' ? 'No Voice Chat' : 'Not specified');
+  const compatText = (profile && profile.game) ? `${score}%` : 'Profile incomplete';
+
+  const details = [
+    { label: 'Region', val: player.region || 'Not specified' },
+    { label: 'Playstyle', val: player.playstyle || 'Not specified' },
+    { label: 'Voice Chat', val: voiceLabel },
+    { label: 'Language', val: player.language || 'Not specified' },
+    { label: 'Preferred Time', val: player.playTime || 'Not specified' },
+    { label: 'Match Compatibility', val: compatText }
+  ];
+
+  document.getElementById('vp-details-list').innerHTML = details.map(d => `
+    <div class="vp-detail-item">
+      <span class="vp-detail-label">${escapeHtml(d.label)}</span>
+      <span class="vp-detail-val">${escapeHtml(d.val)}</span>
+    </div>
+  `).join('');
+
+  const myTeams = getMyLedTeams();
+  const teamSelectWrap = document.getElementById('vp-team-select-wrap');
+  const teamSelect = document.getElementById('vp-team-select');
+  const inviteBtn = document.getElementById('vp-invite-btn');
+
+  if (myTeams.length > 1) {
+    teamSelect.innerHTML = myTeams.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${escapeHtml(t.game)})</option>`).join('');
+    teamSelectWrap.classList.remove('is-hidden');
+  } else {
+    teamSelectWrap.classList.add('is-hidden');
+  }
+
+  const updateModalInviteBtn = () => {
+    const selectedTeamId = myTeams.length > 1 ? teamSelect.value : myTeams[0]?.id;
+    const invitedForTeam = selectedTeamId ? STORE.invites.some(i => i.playerId === player.id && i.teamId === selectedTeamId) : false;
+    inviteBtn.textContent = invitedForTeam ? 'Invited' : 'Send Invite';
+    inviteBtn.disabled = invitedForTeam;
+  };
+
+  if (myTeams.length > 1) {
+    teamSelect.onchange = updateModalInviteBtn;
+  }
+  updateModalInviteBtn();
+
+  inviteBtn.onclick = () => {
+    const currentTeams = getMyLedTeams();
+    if (!currentTeams.length) {
+      toast('Create or lead a team first to invite teammates', 'warn');
+      return;
+    }
+    const targetTeamId = currentTeams.length > 1 ? teamSelect.value : currentTeams[0].id;
+    if (sendInvite(player.id, targetTeamId)) {
+      updateModalInviteBtn();
+      renderPlayers();
+    }
+  };
+
+  openModal('view-player-modal');
+}
+
+function renderPlayers() {
+  const grid = document.getElementById('players-grid');
+  if (!grid) return;
+
+  try {
+    if (typeof MOCK_PLAYERS === 'undefined' || !Array.isArray(MOCK_PLAYERS)) {
+      throw new Error('Player dataset could not be loaded.');
+    }
+
+    const profile = STORE.profile;
+    const filters = getCurrentMatchFilters();
+    updateMatchFilterVisuals(filters);
+
+    let players = MOCK_PLAYERS.slice();
+
+    if (filters.search) {
+      const q = filters.search.toLowerCase();
+      players = players.filter(p =>
+        [p.username, p.game, p.role, p.region, p.rank, p.playstyle, p.language]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(q)
+      );
+    }
+
+    if (filters.game) players = players.filter(p => p.game === filters.game);
+    if (filters.region) players = players.filter(p => p.region === filters.region);
+    if (filters.rank) players = players.filter(p => p.rank === filters.rank);
+    if (filters.role) players = players.filter(p => p.role === filters.role);
+    if (filters.playstyle) players = players.filter(p => p.playstyle === filters.playstyle);
+    if (filters.voice) players = players.filter(p => p.voiceChat === filters.voice);
+
+    const ranksOrder = ['Bronze','Silver','Gold','Platinum','Diamond','Immortal','Radiant','Ace','Conqueror'];
+    players = players.map(p => ({ ...p, score: matchScore(p, profile) }));
+
+    players.sort((a, b) => {
+      switch (filters.sort) {
+        case 'online':
+          return ((b.online === true ? 1 : 0) - (a.online === true ? 1 : 0)) || (b.score - a.score);
+        case 'kd':
+          return (typeof b.kd === 'number' ? b.kd : -1) - (typeof a.kd === 'number' ? a.kd : -1);
+        case 'winRate':
+          return (typeof b.winRate === 'number' ? b.winRate : -1) - (typeof a.winRate === 'number' ? a.winRate : -1);
+        case 'rank':
+          return ranksOrder.indexOf(b.rank || '') - ranksOrder.indexOf(a.rank || '');
+        case 'name':
+          return (a.username || '').localeCompare(b.username || '');
+        case 'score':
+        default:
+          return b.score - a.score;
+      }
     });
 
-    grid.appendChild(card);
-  });
+    const countLabel = document.getElementById('match-count-label');
+    if (countLabel) {
+      countLabel.textContent = `${players.length} player${players.length !== 1 ? 's' : ''} found`;
+    }
 
-  updateProfileCard();
+    grid.setAttribute('aria-busy', 'false');
+    grid.innerHTML = '';
+
+    if (!players.length) {
+      const hasAnyFilter = Boolean(filters.search || filters.game || filters.region || filters.rank || filters.role || filters.playstyle || filters.voice);
+      grid.innerHTML = `
+        <div class="empty-players-state">
+          <div class="empty-players-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <line x1="17" y1="8" x2="23" y2="14"></line>
+              <line x1="23" y1="8" x2="17" y2="14"></line>
+            </svg>
+          </div>
+          <h4 class="empty-players-title">No matching teammates found</h4>
+          <p class="empty-players-sub">${hasAnyFilter ? 'Try broadening or resetting your search and match filters.' : 'No players are currently available in the directory.'}</p>
+          ${hasAnyFilter ? '<button type="button" class="cta-btn secondary-btn" id="empty-players-reset-btn">Reset Filters</button>' : ''}
+        </div>
+      `;
+      document.getElementById('empty-players-reset-btn')?.addEventListener('click', window.resetMatchFilters);
+      updateProfileCard();
+      return;
+    }
+
+    const myTeams = getMyLedTeams();
+    const hasProfile = Boolean(profile && profile.game);
+
+    players.forEach(p => {
+      const safeName = p.username || 'Player';
+      const initials = getInitials(safeName);
+      const hasOnline = typeof p.online === 'boolean';
+      const hasKd = typeof p.kd === 'number' && Number.isFinite(p.kd);
+      const hasWr = typeof p.winRate === 'number' && Number.isFinite(p.winRate);
+      const gameText = p.game || 'Unspecified';
+      const roleText = p.role || 'Flex';
+      const rankText = p.rank || 'Unranked';
+      const regionText = p.region || 'Unspecified';
+      const voiceText = p.voiceChat === 'yes' ? 'Voice On' : (p.voiceChat === 'no' ? 'No Voice' : null);
+      const alreadyInvited = isPlayerInvited(p.id, myTeams);
+
+      const card = document.createElement('div');
+      card.className = 'player-card';
+      card.dataset.pid = p.id;
+
+      card.innerHTML = `
+        <div class="player-card-header">
+          <div class="player-avatar-wrap">
+            <div class="player-avatar">${escapeHtml(initials)}</div>
+            ${hasOnline ? `<span class="player-status-dot ${p.online ? 'online' : 'offline'}" title="${p.online ? 'Online' : 'Offline'}"></span>` : ''}
+          </div>
+          <div class="player-info-meta">
+            <h4 class="player-name" title="${escapeHtml(safeName)}">${escapeHtml(safeName)}</h4>
+            <div class="player-game-row">
+              <span class="player-primary-game">${escapeHtml(gameText)}</span>
+              <span class="player-meta-bullet">•</span>
+              <span class="player-meta-role">${escapeHtml(roleText)}</span>
+            </div>
+          </div>
+          ${hasOnline ? `
+            <div class="player-card-badge-wrap">
+              <span class="player-presence-badge ${p.online ? 'online' : 'offline'}">${p.online ? 'Online' : 'Offline'}</span>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="player-stats-compact">
+          <div class="player-stat-col">
+            <span class="player-stat-val">${hasKd ? p.kd.toFixed(1) : '—'}</span>
+            <span class="player-stat-label">K/D</span>
+          </div>
+          <div class="player-stat-divider"></div>
+          <div class="player-stat-col">
+            <span class="player-stat-val">${hasWr ? `${p.winRate}%` : '—'}</span>
+            <span class="player-stat-label">Win %</span>
+          </div>
+          <div class="player-stat-divider"></div>
+          <div class="player-stat-col">
+            <span class="player-stat-val" title="${escapeHtml(rankText)}">${escapeHtml(rankText)}</span>
+            <span class="player-stat-label">Rank</span>
+          </div>
+        </div>
+
+        <div class="player-card-meta">
+          <span class="player-meta-pill" title="Region">${escapeHtml(regionText)}</span>
+          ${p.playstyle ? `<span class="player-meta-pill" title="Playstyle">${escapeHtml(p.playstyle)}</span>` : ''}
+          ${voiceText ? `<span class="player-meta-pill ${p.voiceChat === 'yes' ? 'pref-vc-yes' : 'pref-vc-no'}" title="Voice Chat Preference">${escapeHtml(voiceText)}</span>` : ''}
+        </div>
+
+        <div class="player-compat-subtle">
+          <span>Compatibility</span>
+          <span class="compat-subtle-val">${hasProfile ? `${p.score}%` : 'Set profile'}</span>
+        </div>
+
+        <div class="player-card-actions">
+          <button type="button" class="cta-btn secondary-btn view-player-btn" data-pid="${escapeHtml(p.id)}">View Profile</button>
+          <button type="button" class="cta-btn primary-btn send-invite-player-btn ${alreadyInvited ? 'is-invited' : ''}" data-pid="${escapeHtml(p.id)}" ${alreadyInvited ? 'disabled' : ''}>
+            ${alreadyInvited ? 'Invited' : 'Send Invite'}
+          </button>
+        </div>
+      `;
+
+      card.querySelector('.view-player-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPlayerDetailModal(p.id);
+      });
+
+      card.querySelector('.send-invite-player-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const currentLedTeams = getMyLedTeams();
+        if (!currentLedTeams.length) {
+          toast('Create or lead a team first to invite teammates', 'warn');
+          return;
+        }
+        if (sendInvite(p.id, currentLedTeams[0].id)) {
+          renderPlayers();
+        }
+      });
+
+      grid.appendChild(card);
+    });
+
+    updateProfileCard();
+  } catch (err) {
+    renderPlayersError(err);
+  }
 }
 
 window.resetMatchFilters = function() {
-  document.getElementById('match-filter-game').value = '';
-  document.getElementById('match-filter-region').value = '';
-  document.getElementById('match-filter-role').value = '';
+  const searchEl = document.getElementById('find-player-search');
+  if (searchEl) searchEl.value = '';
+  [
+    'match-filter-game',
+    'match-filter-region',
+    'match-filter-rank',
+    'match-filter-role',
+    'match-filter-playstyle',
+    'match-filter-voice'
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
   renderPlayers();
-  toast('Filters reset', 'info');
 };
 
 function updateProfileCard() {
@@ -891,17 +1626,26 @@ function updateProfileCard() {
   const gameTagDisplay = document.getElementById('profile-game-tag-display');
   const completionVal = document.getElementById('profile-completion-val');
   const completionFill = document.getElementById('profile-completion-fill');
+  const kdEl = document.getElementById('ps-kd');
+  const wrEl = document.getElementById('ps-wr');
+  const rankEl = document.getElementById('ps-rank');
 
-  if (usernameDisplay) usernameDisplay.textContent = user?.username || 'Guest Player';
-  if (avatarDisplay) avatarDisplay.textContent = (user?.username || 'G')[0].toUpperCase();
+  const safeName = (p?.displayName && p.displayName.trim()) || user?.username || 'Guest Player';
+  if (usernameDisplay) usernameDisplay.textContent = safeName;
+  if (avatarDisplay) {
+    if (p?.avatarData) {
+      avatarDisplay.innerHTML = `<img src="${escapeHtml(p.avatarData)}" alt="${escapeHtml(safeName)} avatar">`;
+    } else {
+      avatarDisplay.textContent = getInitials(safeName);
+    }
+  }
 
   if (p && p.game) {
-    if (gameTagDisplay) gameTagDisplay.textContent = `${p.game} • ${p.role || 'Player'}`;
-    document.getElementById('ps-kd').textContent = p.kd ? p.kd.toFixed(1) : '—';
-    document.getElementById('ps-wr').textContent = p.winRate ? p.winRate + '%' : '—';
-    document.getElementById('ps-rank').textContent = p.rank || '—';
+    if (gameTagDisplay) gameTagDisplay.textContent = `${p.game} · ${p.role || 'Flex'}`;
+    if (kdEl) kdEl.textContent = p.kd ? Number(p.kd).toFixed(1) : '—';
+    if (wrEl) wrEl.textContent = p.winRate ? `${p.winRate}%` : '—';
+    if (rankEl) rankEl.textContent = p.rank || '—';
 
-    // Calculate completeness
     let filled = 0;
     const fields = [p.game, p.rank, p.role, p.playstyle, p.region, p.kd, p.winRate];
     fields.forEach(f => { if (f) filled++; });
@@ -909,64 +1653,176 @@ function updateProfileCard() {
 
     if (completionVal) {
       completionVal.textContent = pct === 100 ? 'Complete' : `${pct}% Setup`;
-      completionVal.style.color = pct === 100 ? 'var(--color-primary)' : 'var(--text-muted)';
+      completionVal.classList.toggle('is-complete', pct === 100);
+      completionVal.classList.toggle('is-incomplete', pct < 100);
     }
     if (completionFill) {
       completionFill.style.width = `${pct}%`;
-      completionFill.style.background = pct === 100 ? 'var(--color-primary)' : 'linear-gradient(90deg, var(--color-secondary), var(--color-primary))';
+      completionFill.classList.toggle('is-complete', pct === 100);
+      completionFill.classList.toggle('is-incomplete', pct < 100);
     }
 
     const tags = document.getElementById('profile-tags-display');
     if (tags) {
-      const items = [p.region, p.playstyle, p.voiceChat === 'yes' ? 'Mic Available' : 'No VC'].filter(Boolean);
-      tags.innerHTML = items.map(t => `<span class="profile-tag">${t}</span>`).join('');
+      const vcLabel = p.voiceChat === 'yes' ? 'Voice On' : (p.voiceChat === 'no' ? 'No Voice' : '');
+      const items = [p.region, p.playstyle, p.language, p.playtime, vcLabel].filter(Boolean);
+      tags.innerHTML = items.map(t => `<span class="profile-tag">${escapeHtml(t)}</span>`).join('');
     }
   } else {
     if (gameTagDisplay) gameTagDisplay.textContent = 'Profile Incomplete';
+    if (kdEl) kdEl.textContent = '—';
+    if (wrEl) wrEl.textContent = '—';
+    if (rankEl) rankEl.textContent = '—';
     if (completionVal) {
       completionVal.textContent = 'Needs Setup';
-      completionVal.style.color = '#ffb4ab';
+      completionVal.classList.remove('is-complete');
+      completionVal.classList.add('is-incomplete');
     }
     if (completionFill) {
       completionFill.style.width = '20%';
-      completionFill.style.background = 'rgba(255, 180, 171, 0.4)';
+      completionFill.classList.remove('is-complete');
+      completionFill.classList.add('is-incomplete');
     }
     const tags = document.getElementById('profile-tags-display');
     if (tags) {
-      tags.innerHTML = `<span class="profile-tag-hint">Click Edit Profile to get calibrated teammate matches.</span>`;
+      tags.innerHTML = `<span class="profile-tag-hint">Set your game, rank, and comms preferences to calibrate matches.</span>`;
     }
   }
 }
 
+function initFindTeammates() {
+  let searchDebounce;
+  const searchInput = document.getElementById('find-player-search');
+  const searchClear = document.getElementById('find-search-clear');
+  const sortSelect = document.getElementById('match-sort');
+  const resetBtn = document.getElementById('match-reset-btn');
+  const clearAllLink = document.getElementById('find-clear-all-link');
+  const refreshBtn = document.getElementById('refresh-matches-btn');
+  const mobileToggle = document.getElementById('find-mobile-filter-toggle');
+  const filterPanel = document.getElementById('match-controls-panel');
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(renderPlayers, 200);
+    });
+  }
+
+  if (searchClear) {
+    searchClear.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      renderPlayers();
+      searchInput?.focus();
+    });
+  }
+
+  [
+    'match-filter-game',
+    'match-filter-region',
+    'match-filter-rank',
+    'match-filter-role',
+    'match-filter-playstyle',
+    'match-filter-voice',
+    'match-sort'
+  ].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', renderPlayers);
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      window.resetMatchFilters();
+      toast('Match filters reset', 'info');
+    });
+  }
+
+  if (clearAllLink) {
+    clearAllLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.resetMatchFilters();
+    });
+  }
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      if (window.innerWidth <= 980 && filterPanel?.classList.contains('is-open')) {
+        filterPanel.classList.remove('is-open');
+        mobileToggle?.setAttribute('aria-expanded', 'false');
+      }
+      showPlayersLoading();
+      setTimeout(renderPlayers, 180);
+    });
+  }
+
+  if (mobileToggle && filterPanel) {
+    mobileToggle.addEventListener('click', () => {
+      const isOpen = filterPanel.classList.toggle('is-open');
+      mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
+
+}
+
 // ========== AUTO FILL ==========
 function initAutoFill() {
-  document.getElementById('autofill-trigger-btn').addEventListener('click', () => {
+  const triggerBtn = document.getElementById('autofill-trigger-btn');
+  const drawer = document.getElementById('autofill-drawer');
+  const results = document.getElementById('autofill-results');
+  const closeBtn = document.getElementById('autofill-drawer-close');
+  if (!triggerBtn || !drawer || !results) return;
+
+  triggerBtn.addEventListener('click', () => {
     const profile = STORE.profile;
-    const drawer = document.getElementById('autofill-drawer');
-    const results = document.getElementById('autofill-results');
     drawer.classList.remove('hidden');
+    triggerBtn.setAttribute('aria-expanded', 'true');
     drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    const matchingTeams = STORE.teams.filter(t => t.requiredRoles.length > 0);
-    if (!matchingTeams.length) { results.innerHTML = '<div style="color:var(--text-muted);padding:10px">No teams recruiting right now.</div>'; return; }
+
+    const matchingTeams = STORE.teams.filter(t => t.recruiting !== false && t.requiredRoles && t.requiredRoles.length > 0);
+    if (!matchingTeams.length) {
+      results.innerHTML = '<div class="autofill-empty-msg">No teams actively recruiting right now.</div>';
+      return;
+    }
+
     results.innerHTML = matchingTeams.slice(0, 4).map(team => {
-      const wr = team.stats.matchesPlayed ? Math.round((team.stats.wins / team.stats.matchesPlayed) * 100) : 0;
-      const score = profile ? (team.game === profile.game ? 50 : 20) + (team.region === profile.region ? 30 : 0) + (team.requiredRoles.includes(profile.role) ? 20 : 0) : Math.floor(Math.random() * 50 + 30);
-      return `<div class="team-card" >
-        <div class="team-card-body" style="padding:16px">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
-            <div class="team-card-logo" style="width:40px;height:40px;font-size:1.2rem">${team.logo}</div>
-            <div><div class="team-card-name" style="font-size:.9rem">${team.name}</div><div class="team-card-game">${team.game}</div></div>
+      const score = profile
+        ? (team.game === profile.game ? 50 : 20) + (team.region === profile.region ? 30 : 0) + (team.requiredRoles.includes(profile.role) ? 20 : 0)
+        : 65;
+      return `
+        <div class="team-card">
+          <div class="team-card-body">
+            <div class="autofill-card-head">
+              <div class="team-card-logo autofill-card-logo">${renderTeamLogoHtml(team, team.name)}</div>
+              <div class="autofill-card-title-wrap">
+                <div class="team-card-name autofill-card-name">${escapeHtml(team.name)}</div>
+                <div class="team-card-game">${escapeHtml(team.game || 'Esports')}</div>
+              </div>
+            </div>
+            <div class="match-score-bar">
+              <div class="match-score-bar-label"><span>Compatibility</span><span>${score}%</span></div>
+              <div class="match-score-track"><div class="match-score-fill" style="width:${score}%"></div></div>
+            </div>
+            <div class="autofill-card-roles">${team.requiredRoles.slice(0, 3).map(r => `<span class="role-pill">${escapeHtml(r)}</span>`).join('')}</div>
+            <button type="button" class="cta-btn primary-btn btn-full-sm autofill-join-btn" data-team-id="${escapeHtml(team.id)}">Request to Join</button>
           </div>
-          <div class="match-score-bar"><div class="match-score-bar-label"><span>Compatibility</span><span>${score}%</span></div><div class="match-score-track"><div class="match-score-fill" style="width:${score}%"></div></div></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${team.requiredRoles.map(r=>`<span class="role-pill">${r}</span>`).join('')}</div>
-          <button class="cta-btn primary-btn" style="width:100%;padding:8px;font-size:.8rem" onclick="sendJoinRequest('${team.id}');document.getElementById('autofill-drawer').classList.add('hidden')">Request to Join</button>
         </div>
-      </div>`;
+      `;
     }).join('');
+
+    results.querySelectorAll('.autofill-join-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sendJoinRequest(btn.dataset.teamId);
+        drawer.classList.add('hidden');
+        triggerBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
   });
-  document.getElementById('autofill-drawer-close').addEventListener('click', () => {
-    document.getElementById('autofill-drawer').classList.add('hidden');
-  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      drawer.classList.add('hidden');
+      triggerBtn.setAttribute('aria-expanded', 'false');
+      triggerBtn.focus({ preventScroll: true });
+    });
+  }
 }
 
 // ========== SIMULATE MATCH / TOURNAMENT ==========
@@ -980,12 +1836,15 @@ function simulateMatch(teamId) {
   const maps = { Valorant:['Bind','Ascent','Haven','Icebox','Pearl'], BGMI:['Erangel','Miramar','Sanhok','Vikendi'], CS2:['Mirage','Dust 2','Inferno','Overpass'], 'Free Fire':['Bermuda','Purgatory','Alpine'], 'COD Mobile':['Standoff','Raid','Crossfire'] };
   const mapList = maps[team.game] || ['Map'];
   const map = mapList[Math.floor(Math.random() * mapList.length)];
-  const score = team.game === 'BGMI' || team.game === 'Free Fire' ? (win ? '#1 Chicken Dinner' : `#${Math.floor(Math.random()*10+2)} Place`) : `${win ? 13 : Math.floor(Math.random()*12+1)}-${win ? Math.floor(Math.random()*12+1) : 13}`;
+  const score = team.game === 'BGMI' || team.game === 'Free Fire' ? (win ? '#1 Finish' : `#${Math.floor(Math.random() * 10 + 2)} Place`) : `${win ? 13 : Math.floor(Math.random() * 12 + 1)}-${win ? Math.floor(Math.random() * 12 + 1) : 13}`;
   if (!team.matchHistory) team.matchHistory = [];
   team.matchHistory.unshift({ result: win ? 'win' : 'loss', map, score, date: new Date().toISOString().split('T')[0] });
   checkAchievements(team);
   STORE.teams = teams;
-  toast(win ? `🏆 Match won on ${map}!` : `😤 Lost on ${map}. Better luck next time!`, win ? 'success' : 'warn');
+  triggerCurrentFilters();
+  renderMyTeams();
+  renderLeaderboard();
+  toast(win ? `Match won on ${map}` : `Match lost on ${map}`, win ? 'success' : 'warn');
   openTeamProfile(teamId);
 }
 
@@ -996,10 +1855,13 @@ function simulateTournament(teamId) {
   team.stats.tournamentsPlayed++;
   const won = Math.random() > 0.5;
   if (won && !team.achievements.find(a => a.name === 'Tournament Victor')) {
-    team.achievements.push({ icon: '🏆', name: 'Tournament Victor', desc: 'Won a tournament!' });
+    team.achievements.push({ icon: '', name: 'Tournament Victor', desc: 'Won a tournament' });
   }
   STORE.teams = teams;
-  toast(won ? '🎉 Tournament Victory! Achievement unlocked!' : '🏅 Tournament completed. Keep competing!', won ? 'success' : 'info');
+  triggerCurrentFilters();
+  renderMyTeams();
+  renderLeaderboard();
+  toast(won ? 'Tournament victory logged — achievement unlocked' : 'Tournament run completed', won ? 'success' : 'info');
   openTeamProfile(teamId);
 }
 
@@ -1007,183 +1869,739 @@ function logManualMatch(teamId, win) {
   const xpObj = win ? 30 : 15;
   addSquadXP(teamId, xpObj);
   addUserXP(xpObj);
-  addActivity(teamId, win ? '🏆 Team won a ranked match!' : '⚔️ Team played a tough match');
+  addActivity(teamId, win ? 'Team logged a ranked match victory.' : 'Team logged a competitive match.');
+  renderLeaderboard();
+  renderMyTeams();
   toast(`Match logged: +${xpObj} XP`, 'success');
   openTeamProfile(teamId);
 }
 
 function checkAchievements(team) {
   const achs = team.achievements || [];
-  if (team.stats.wins >= 1 && !achs.find(a => a.name === 'First Blood')) achs.push({ icon:'🩸', name:'First Blood', desc:'First match win!' });
-  if (team.stats.matchesPlayed >= 10 && !achs.find(a => a.name === 'Veteran')) achs.push({ icon:'⚔️', name:'Veteran', desc:'10+ matches played' });
-  if (team.stats.matchesPlayed >= 25 && !achs.find(a => a.name === 'Elite')) achs.push({ icon:'💎', name:'Elite', desc:'25+ matches played' });
+  if (team.stats.wins >= 1 && !achs.find(a => a.name === 'First Blood')) achs.push({ icon: '', name: 'First Blood', desc: 'First match win' });
+  if (team.stats.matchesPlayed >= 10 && !achs.find(a => a.name === 'Veteran')) achs.push({ icon: '', name: 'Veteran', desc: '10+ matches played' });
+  if (team.stats.matchesPlayed >= 25 && !achs.find(a => a.name === 'Elite')) achs.push({ icon: '', name: 'Elite', desc: '25+ matches played' });
   const wr = team.stats.matchesPlayed ? (team.stats.wins / team.stats.matchesPlayed) * 100 : 0;
-  if (wr >= 70 && team.stats.matchesPlayed >= 5 && !achs.find(a => a.name === 'Dominant')) achs.push({ icon:'👑', name:'Dominant', desc:'70%+ win rate' });
+  if (wr >= 70 && team.stats.matchesPlayed >= 5 && !achs.find(a => a.name === 'Dominant')) achs.push({ icon: '', name: 'Dominant', desc: '70%+ win rate' });
   team.achievements = achs;
 }
 
 // ========== CREATE TEAM MODAL ==========
 function initCreateTeam() {
+  const form = document.getElementById('create-team-form');
+  const nameInput = document.getElementById('ct-name');
+  const nameCount = document.getElementById('ct-name-count');
+  const nameError = document.getElementById('ct-name-error');
+  const gameSelect = document.getElementById('ct-game');
+  const gameError = document.getElementById('ct-game-error');
+  const descInput = document.getElementById('ct-desc');
+  const descCount = document.getElementById('ct-desc-count');
+  const logoArea = document.getElementById('logo-upload-area');
+  const logoPreview = document.getElementById('logo-preview');
+  const logoInput = document.getElementById('ct-logo');
+  const logoControls = document.getElementById('ct-logo-controls');
+  const logoChangeBtn = document.getElementById('ct-logo-change-btn');
+  const logoRemoveBtn = document.getElementById('ct-logo-remove-btn');
+  const logoError = document.getElementById('ct-logo-error');
+  const recruitOpenBtn = document.getElementById('ct-recruit-open');
+  const recruitClosedBtn = document.getElementById('ct-recruit-closed');
+  const roleChipsWrap = document.getElementById('role-chips');
+  const roleChips = document.querySelectorAll('.role-chip');
+  const cancelBtn = document.getElementById('ct-cancel-btn');
+  const submitBtn = document.getElementById('ct-submit-btn');
+
+  if (!form || !nameInput || !gameSelect) return;
+
   let selectedPrivacy = 'public';
+  let isRecruiting = true;
   let logoData = null;
+  let isSubmitting = false;
   const selectedRoles = new Set();
+
+  const DEFAULT_LOGO_SVG = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Click or drag image to upload (PNG, JPG, WebP up to 2MB)</span>`;
+
+  function setFieldError(controlEl, errorEl, msg) {
+    if (errorEl) errorEl.textContent = msg || '';
+    const group = controlEl?.closest('.form-group');
+    if (group) group.classList.toggle('has-error', Boolean(msg));
+    if (controlEl) controlEl.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+
+  function updateCounters() {
+    if (nameCount) nameCount.textContent = `${nameInput.value.length} / 32`;
+    if (descCount && descInput) descCount.textContent = `${descInput.value.length} / 240`;
+  }
+
+  function setRecruitingState(open) {
+    isRecruiting = Boolean(open);
+    recruitOpenBtn?.classList.toggle('active', isRecruiting);
+    recruitClosedBtn?.classList.toggle('active', !isRecruiting);
+    roleChipsWrap?.classList.toggle('is-disabled', !isRecruiting);
+    roleChipsWrap?.setAttribute('aria-disabled', String(!isRecruiting));
+    roleChips.forEach(chip => {
+      chip.disabled = !isRecruiting;
+      if (!isRecruiting) {
+        chip.classList.remove('selected');
+      }
+    });
+    if (!isRecruiting) selectedRoles.clear();
+  }
+
+  function clearLogo() {
+    logoData = null;
+    if (logoInput) logoInput.value = '';
+    if (logoPreview) logoPreview.innerHTML = DEFAULT_LOGO_SVG;
+    logoControls?.classList.add('is-hidden');
+    if (logoError) logoError.textContent = '';
+  }
+
+  function handleLogoFile(file) {
+    if (!file) return;
+    if (logoError) logoError.textContent = '';
+    const isImage = file.type ? file.type.startsWith('image/') : /\.(png|jpe?g|webp|gif|svg)$/i.test(file.name);
+    if (!isImage) {
+      if (logoError) logoError.textContent = 'Please select an image file (PNG, JPG, WebP, or GIF).';
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      if (logoError) logoError.textContent = 'Logo image must be 2MB or smaller.';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      logoData = ev.target?.result || null;
+      if (logoPreview && logoData) {
+        logoPreview.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = logoData;
+        img.alt = 'Team Logo Preview';
+        const caption = document.createElement('span');
+        caption.textContent = file.name || 'Team logo ready';
+        logoPreview.appendChild(img);
+        logoPreview.appendChild(caption);
+      }
+      logoControls?.classList.remove('is-hidden');
+      if (logoInput) logoInput.value = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetCreateTeamForm() {
+    form.reset();
+    selectedPrivacy = 'public';
+    document.querySelectorAll('[data-privacy]').forEach(b => {
+      b.classList.toggle('active', b.dataset.privacy === 'public');
+    });
+    setRecruitingState(true);
+    clearLogo();
+    setFieldError(nameInput, nameError, '');
+    setFieldError(gameSelect, gameError, '');
+    updateCounters();
+    isSubmitting = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Create Team';
+    }
+    if (cancelBtn) cancelBtn.disabled = false;
+  }
+
+  window._prepareCreateTeamModal = () => {
+    setFieldError(nameInput, nameError, '');
+    setFieldError(gameSelect, gameError, '');
+    if (logoError) logoError.textContent = '';
+    updateCounters();
+    setRecruitingState(isRecruiting);
+  };
+
+  nameInput.addEventListener('input', () => {
+    updateCounters();
+    if (nameInput.value.trim().length >= 2) {
+      setFieldError(nameInput, nameError, '');
+    }
+  });
+
+  gameSelect.addEventListener('change', () => {
+    if (gameSelect.value) {
+      setFieldError(gameSelect, gameError, '');
+    }
+  });
+
+  if (descInput) {
+    descInput.addEventListener('input', updateCounters);
+  }
 
   document.querySelectorAll('[data-privacy]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-privacy]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active'); selectedPrivacy = btn.dataset.privacy;
+      btn.classList.add('active');
+      selectedPrivacy = btn.dataset.privacy;
     });
   });
 
-  document.querySelectorAll('.role-chip').forEach(chip => {
+  recruitOpenBtn?.addEventListener('click', () => setRecruitingState(true));
+  recruitClosedBtn?.addEventListener('click', () => setRecruitingState(false));
+
+  roleChips.forEach(chip => {
     chip.addEventListener('click', () => {
+      if (!isRecruiting) return;
       chip.classList.toggle('selected');
       if (chip.classList.contains('selected')) selectedRoles.add(chip.dataset.role);
       else selectedRoles.delete(chip.dataset.role);
     });
   });
 
-  const logoArea = document.getElementById('logo-upload-area');
-  const logoInput = document.getElementById('ct-logo');
-  logoArea.addEventListener('click', () => logoInput.click());
-  logoInput.addEventListener('change', () => {
-    const file = logoInput.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      logoData = e.target.result;
-      document.getElementById('logo-preview').innerHTML = `<img src="${logoData}" alt="Team Logo"><span>Click to change</span>`;
-    };
-    reader.readAsDataURL(file);
+  if (logoArea && logoInput) {
+    logoArea.addEventListener('click', () => logoInput.click());
+    logoArea.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        logoInput.click();
+      }
+    });
+    ['dragenter', 'dragover'].forEach(evt => {
+      logoArea.addEventListener(evt, (e) => {
+        e.preventDefault();
+        logoArea.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      logoArea.addEventListener(evt, (e) => {
+        e.preventDefault();
+        logoArea.classList.remove('is-dragover');
+      });
+    });
+    logoArea.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleLogoFile(file);
+    });
+    logoInput.addEventListener('change', () => {
+      const file = logoInput.files?.[0];
+      if (file) handleLogoFile(file);
+    });
+  }
+
+  logoChangeBtn?.addEventListener('click', () => logoInput?.click());
+  logoRemoveBtn?.addEventListener('click', clearLogo);
+
+  cancelBtn?.addEventListener('click', () => {
+    resetCreateTeamForm();
+    closeModal('create-team-modal');
   });
 
-  document.getElementById('create-team-form').addEventListener('submit', e => {
+  form.addEventListener('submit', e => {
     e.preventDefault();
-    const name = document.getElementById('ct-name').value.trim();
-    const game = document.getElementById('ct-game').value;
-    if (!name || !game) { toast('Team name and game are required', 'error'); return; }
-    const game_emojis = { Valorant:'⚡', BGMI:'🔫', 'Free Fire':'🔥', 'COD Mobile':'💥', CS2:'🎯' };
-    const team = {
-      id: uid(), name, game,
-      logo: game_emojis[game] || '🎮', logoData,
-      description: document.getElementById('ct-desc').value.trim(),
-      requiredRoles: [...selectedRoles],
-      rankRequirement: document.getElementById('ct-rank').value,
-      region: document.getElementById('ct-region').value,
-      privacy: selectedPrivacy,
-      leaderId: JSON.parse(localStorage.getItem('squadlink_currentUser')||'null')?.id || 'current_user',
-      members: [{ userId: JSON.parse(localStorage.getItem('squadlink_currentUser')||'null')?.id || 'current_user', username: JSON.parse(localStorage.getItem('squadlink_currentUser')||'null')?.username || 'You', role: 'IGL', joinedAt: new Date().toISOString() }],
-      stats: { matchesPlayed:0, wins:0, tournamentsPlayed:0 },
-      achievements: [{ icon:'🆕', name:'New Squad', desc:'Team created!' }],
-      matchHistory: [], createdAt: new Date().toISOString()
-    };
-    const teams = STORE.teams;
-    teams.unshift(team);
-    STORE.teams = teams;
-    document.getElementById('create-team-modal').classList.remove('active');
-    document.getElementById('create-team-form').reset();
-    document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('selected'));
-    selectedRoles.clear(); logoData = null;
-    document.getElementById('logo-preview').innerHTML = `<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" style="opacity:.3"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg><span>Click or drag to upload logo</span>`;
-    renderTeams(); renderMyTeams();
-    toast(`Team "${name}" created! 🎉`, 'success');
+    if (isSubmitting) return;
+
+    const name = nameInput.value.trim();
+    const game = gameSelect.value;
+    let firstInvalid = null;
+
+    if (!name) {
+      setFieldError(nameInput, nameError, 'Team name is required.');
+      firstInvalid = firstInvalid || nameInput;
+    } else if (name.length < 2) {
+      setFieldError(nameInput, nameError, 'Team name must be at least 2 characters.');
+      firstInvalid = firstInvalid || nameInput;
+    } else {
+      setFieldError(nameInput, nameError, '');
+    }
+
+    if (!game) {
+      setFieldError(gameSelect, gameError, 'Please select a primary game.');
+      firstInvalid = firstInvalid || gameSelect;
+    } else {
+      setFieldError(gameSelect, gameError, '');
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus({ preventScroll: true });
+      return;
+    }
+
+    isSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating Team…';
+    }
+    if (cancelBtn) cancelBtn.disabled = true;
+
+    setTimeout(() => {
+      const user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
+      const leaderId = user?.id || 'current_user';
+      const leaderName = STORE.profile?.displayName || user?.username || 'You';
+      const team = {
+        id: uid(),
+        name,
+        game,
+        logo: '',
+        logoData,
+        description: descInput ? descInput.value.trim() : '',
+        recruiting: isRecruiting,
+        requiredRoles: isRecruiting ? [...selectedRoles] : [],
+        rankRequirement: document.getElementById('ct-rank')?.value || 'Any Rank',
+        region: document.getElementById('ct-region')?.value || 'Global',
+        privacy: selectedPrivacy,
+        leaderId,
+        members: [{ userId: leaderId, username: leaderName, role: 'IGL', joinedAt: new Date().toISOString() }],
+        stats: { matchesPlayed: 0, wins: 0, tournamentsPlayed: 0 },
+        achievements: [{ icon: '', name: 'New Squad', desc: 'Team created' }],
+        matchHistory: [],
+        createdAt: new Date().toISOString()
+      };
+      const teams = STORE.teams;
+      teams.unshift(team);
+      STORE.teams = teams;
+      resetCreateTeamForm();
+      closeModal('create-team-modal');
+      triggerCurrentFilters();
+      renderMyTeams();
+      renderLeaderboard();
+      toast(`Team "${name}" created locally in this browser.`, 'success');
+    }, 180);
   });
+
+  updateCounters();
 }
 
 // ========== PLAYER PROFILE MODAL ==========
 function initPlayerProfile() {
+  const form = document.getElementById('player-profile-form');
+  const avatarPreview = document.getElementById('pp-avatar-preview');
+  const avatarUploadBtn = document.getElementById('pp-avatar-upload-btn');
+  const avatarRemoveBtn = document.getElementById('pp-avatar-remove-btn');
+  const avatarInput = document.getElementById('pp-avatar-input');
+  const avatarError = document.getElementById('pp-avatar-error');
+  const displayNameInput = document.getElementById('pp-displayname');
+  const nameCount = document.getElementById('pp-name-count');
+  const accountNotice = document.getElementById('pp-account-notice');
+  const gameSelect = document.getElementById('pp-game');
+  const gameError = document.getElementById('pp-game-error');
+  const kdInput = document.getElementById('pp-kd');
+  const kdError = document.getElementById('pp-kd-error');
+  const winrateInput = document.getElementById('pp-winrate');
+  const winrateError = document.getElementById('pp-winrate-error');
+  const cancelBtn = document.getElementById('pp-cancel-btn');
+  const submitBtn = document.getElementById('pp-submit-btn');
+
+  if (!form || !gameSelect) return;
+
   let selectedVC = 'yes';
+  let avatarData = null;
+  let isSubmitting = false;
+
+  function setFieldError(controlEl, errorEl, msg) {
+    if (errorEl) errorEl.textContent = msg || '';
+    const group = controlEl?.closest('.form-group');
+    if (group) group.classList.toggle('has-error', Boolean(msg));
+    if (controlEl) controlEl.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+
+  function renderAvatarPreview() {
+    if (!avatarPreview) return;
+    const user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
+    const nameVal = displayNameInput?.value.trim() || user?.username || 'Guest Player';
+    if (avatarData) {
+      avatarPreview.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = avatarData;
+      img.alt = `${nameVal} avatar preview`;
+      avatarPreview.appendChild(img);
+    } else {
+      avatarPreview.innerHTML = `<span class="team-initials">${escapeHtml(getInitials(nameVal))}</span>`;
+    }
+    avatarRemoveBtn?.classList.toggle('is-hidden', !avatarData);
+  }
+
+  function updateNameCounter() {
+    if (nameCount && displayNameInput) {
+      nameCount.textContent = `${displayNameInput.value.length} / 24`;
+    }
+  }
+
+  function syncPlayerProfileForm() {
+    const p = STORE.profile || {};
+    const user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
+
+    if (accountNotice) {
+      accountNotice.textContent = user?.username
+        ? `Signed in as ${user.username}. Profile edits save locally in this browser.`
+        : 'Guest session — profile edits and avatar save locally in this browser only.';
+    }
+
+    if (displayNameInput) {
+      displayNameInput.value = p.displayName || user?.username || '';
+    }
+    avatarData = p.avatarData || null;
+    if (avatarInput) avatarInput.value = '';
+    if (avatarError) avatarError.textContent = '';
+
+    ['game', 'rank', 'role', 'playstyle', 'region', 'language', 'playtime'].forEach(k => {
+      const el = document.getElementById(`pp-${k}`);
+      if (el) el.value = p[k] || '';
+    });
+
+    if (kdInput) kdInput.value = p.kd ? p.kd : '';
+    if (winrateInput) winrateInput.value = p.winRate ? p.winRate : '';
+
+    selectedVC = p.voiceChat || 'yes';
+    document.querySelectorAll('[data-vc]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.vc === selectedVC);
+    });
+
+    setFieldError(gameSelect, gameError, '');
+    setFieldError(kdInput, kdError, '');
+    setFieldError(winrateInput, winrateError, '');
+    updateNameCounter();
+    renderAvatarPreview();
+
+    isSubmitting = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save Profile';
+    }
+    if (cancelBtn) cancelBtn.disabled = false;
+  }
+
+  window._syncPlayerProfileForm = syncPlayerProfileForm;
+
   document.querySelectorAll('[data-vc]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-vc]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active'); selectedVC = btn.dataset.vc;
+      btn.classList.add('active');
+      selectedVC = btn.dataset.vc;
     });
   });
 
-  // Load existing profile
-  const p = STORE.profile;
-  if (p) {
-    ['game','rank','role','playstyle','region','language','playtime'].forEach(k => {
-      const el = document.getElementById(`pp-${k}`);
-      if (el && p[k]) el.value = p[k];
-    });
-    if (p.kd) document.getElementById('pp-kd').value = p.kd;
-    if (p.winRate) document.getElementById('pp-winrate').value = p.winRate;
-    selectedVC = p.voiceChat || 'yes';
-    document.querySelector(`[data-vc="${selectedVC}"]`)?.classList.add('active');
-    document.querySelector(`[data-vc="${selectedVC==='yes'?'no':'yes'}"]`)?.classList.remove('active');
-  }
+  displayNameInput?.addEventListener('input', () => {
+    updateNameCounter();
+    if (!avatarData) renderAvatarPreview();
+  });
 
-  document.getElementById('player-profile-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const profile = {
-      game: document.getElementById('pp-game').value,
-      rank: document.getElementById('pp-rank').value,
-      role: document.getElementById('pp-role').value,
-      playstyle: document.getElementById('pp-playstyle').value,
-      region: document.getElementById('pp-region').value,
-      language: document.getElementById('pp-language').value,
-      playtime: document.getElementById('pp-playtime').value,
-      voiceChat: selectedVC,
-      kd: parseFloat(document.getElementById('pp-kd').value) || 0,
-      winRate: parseInt(document.getElementById('pp-winrate').value) || 0,
+  avatarUploadBtn?.addEventListener('click', () => avatarInput?.click());
+  avatarRemoveBtn?.addEventListener('click', () => {
+    avatarData = null;
+    if (avatarInput) avatarInput.value = '';
+    if (avatarError) avatarError.textContent = '';
+    renderAvatarPreview();
+  });
+
+  avatarInput?.addEventListener('change', () => {
+    const file = avatarInput.files?.[0];
+    if (!file) return;
+    if (avatarError) avatarError.textContent = '';
+    const isImage = file.type ? file.type.startsWith('image/') : /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+    if (!isImage) {
+      if (avatarError) avatarError.textContent = 'Please select an image file (PNG, JPG, WebP, or GIF).';
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      if (avatarError) avatarError.textContent = 'Avatar image must be 2MB or smaller.';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      avatarData = ev.target?.result || null;
+      renderAvatarPreview();
+      if (avatarInput) avatarInput.value = '';
     };
-    STORE.profile = profile;
-    document.getElementById('player-profile-modal').classList.remove('active');
-    updateProfileCard();
-    renderPlayers();
-    toast('Profile saved! Your matches will improve now 🎯', 'success');
+    reader.readAsDataURL(file);
+  });
+
+  gameSelect.addEventListener('change', () => {
+    if (gameSelect.value) setFieldError(gameSelect, gameError, '');
+  });
+
+  kdInput?.addEventListener('input', () => setFieldError(kdInput, kdError, ''));
+  winrateInput?.addEventListener('input', () => setFieldError(winrateInput, winrateError, ''));
+
+  cancelBtn?.addEventListener('click', () => closeModal('player-profile-modal'));
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    let firstInvalid = null;
+
+    if (!gameSelect.value) {
+      setFieldError(gameSelect, gameError, 'Please select your primary game.');
+      firstInvalid = firstInvalid || gameSelect;
+    } else {
+      setFieldError(gameSelect, gameError, '');
+    }
+
+    const rawKd = kdInput?.value.trim() || '';
+    let parsedKd = 0;
+    if (rawKd !== '') {
+      parsedKd = parseFloat(rawKd);
+      if (!Number.isFinite(parsedKd) || parsedKd < 0 || parsedKd > 20) {
+        setFieldError(kdInput, kdError, 'Enter a K/D ratio between 0.0 and 20.0.');
+        firstInvalid = firstInvalid || kdInput;
+      } else {
+        setFieldError(kdInput, kdError, '');
+      }
+    } else {
+      setFieldError(kdInput, kdError, '');
+    }
+
+    const rawWr = winrateInput?.value.trim() || '';
+    let parsedWr = 0;
+    if (rawWr !== '') {
+      parsedWr = Math.round(Number(rawWr));
+      if (!Number.isFinite(Number(rawWr)) || Number(rawWr) < 0 || Number(rawWr) > 100) {
+        setFieldError(winrateInput, winrateError, 'Enter a win rate between 0 and 100%.');
+        firstInvalid = firstInvalid || winrateInput;
+      } else {
+        setFieldError(winrateInput, winrateError, '');
+      }
+    } else {
+      setFieldError(winrateInput, winrateError, '');
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus({ preventScroll: true });
+      return;
+    }
+
+    isSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving Profile…';
+    }
+    if (cancelBtn) cancelBtn.disabled = true;
+
+    setTimeout(() => {
+      const profile = {
+        displayName: displayNameInput ? displayNameInput.value.trim() : '',
+        avatarData,
+        game: gameSelect.value,
+        rank: document.getElementById('pp-rank')?.value || '',
+        role: document.getElementById('pp-role')?.value || '',
+        playstyle: document.getElementById('pp-playstyle')?.value || '',
+        region: document.getElementById('pp-region')?.value || '',
+        language: document.getElementById('pp-language')?.value || '',
+        playtime: document.getElementById('pp-playtime')?.value || '',
+        voiceChat: selectedVC,
+        kd: parsedKd,
+        winRate: parsedWr,
+      };
+      STORE.profile = profile;
+      isSubmitting = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Save Profile';
+      }
+      if (cancelBtn) cancelBtn.disabled = false;
+      closeModal('player-profile-modal');
+      updateProfileCard();
+      renderPlayers();
+      toast('Profile saved locally. Teammate matches refreshed.', 'success');
+    }, 180);
+  });
+
+  syncPlayerProfileForm();
+}
+
+// ========== MODAL CONTROLS & ACCESSIBILITY ==========
+let _lastFocusedBeforeModal = null;
+const MODAL_IDS = ['team-profile-modal', 'create-team-modal', 'player-profile-modal', 'view-player-modal'];
+
+function getOpenModal() {
+  for (const id of MODAL_IDS) {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains('active')) return el;
+  }
+  return null;
+}
+
+function getModalFocusableElements(modal) {
+  if (!modal) return [];
+  const selector = [
+    'a[href]',
+    'button:not([disabled]):not(.is-hidden)',
+    'input:not([disabled]):not([type="hidden"]):not(.sr-only-input)',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(', ');
+  return Array.from(modal.querySelectorAll(selector)).filter(el => {
+    if (el.closest('.is-hidden, .hidden')) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    return el.offsetParent !== null || style.position === 'fixed';
   });
 }
 
-// ========== MODAL CONTROLS ==========
-function initModals() {
-  // Open modals
-  const openModal = (id) => document.getElementById(id)?.classList.add('active');
-  const closeModal = (id) => document.getElementById(id)?.classList.remove('active');
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
 
-  document.getElementById('hero-create-team-btn').addEventListener('click', () => openModal('create-team-modal'));
-  document.getElementById('hero-edit-profile-btn').addEventListener('click', () => openModal('player-profile-modal'));
-  document.getElementById('myteams-create-btn').addEventListener('click', () => openModal('create-team-modal'));
-  document.getElementById('browse-create-btn').addEventListener('click', () => openModal('create-team-modal'));
-  document.getElementById('find-edit-profile-btn').addEventListener('click', () => openModal('player-profile-modal'));
-  document.getElementById('myteams-empty-create').addEventListener('click', () => openModal('create-team-modal'));
-  document.getElementById('myteams-empty-browse').addEventListener('click', () => { document.querySelector('[data-tab="browse"]').click(); });
-  document.getElementById('tp-manage-btn').addEventListener('click', () => clickTPTab('manage'));
-  document.getElementById('refresh-matches-btn').addEventListener('click', renderPlayers);
-  document.getElementById('match-reset-btn')?.addEventListener('click', resetMatchFilters);
+  const notifDropdown = document.getElementById('nav-notif-dropdown');
+  const notifBtn = document.getElementById('nav-notif-btn');
+  if (notifDropdown) notifDropdown.classList.remove('is-open');
+  if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
 
-  // Close buttons
-  document.getElementById('close-team-profile').addEventListener('click', () => closeModal('team-profile-modal'));
-  document.getElementById('close-create-team').addEventListener('click', () => closeModal('create-team-modal'));
-  document.getElementById('close-player-profile').addEventListener('click', () => closeModal('player-profile-modal'));
+  const currentOpen = getOpenModal();
+  if (!currentOpen && document.activeElement instanceof HTMLElement) {
+    _lastFocusedBeforeModal = document.activeElement;
+  }
 
-  // Close on overlay click
-  ['team-profile-modal','create-team-modal','player-profile-modal'].forEach(id => {
-    document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) closeModal(id); });
+  MODAL_IDS.forEach(otherId => {
+    if (otherId !== id) {
+      document.getElementById(otherId)?.classList.remove('active');
+    }
   });
 
-  // Notifications toggle
-  document.getElementById('nav-notif-btn')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const dropdown = document.getElementById('nav-notif-dropdown');
-    if (dropdown) {
-      const isVis = dropdown.style.display === 'block';
-      dropdown.style.display = isVis ? 'none' : 'block';
-      if (!isVis) {
-        const user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
-        if (user) {
-          const notifs = STORE.notifications;
-          notifs.forEach(n => { if (n.userId === user.id) n.read = true; });
-          STORE.notifications = notifs;
-          renderNotifications();
+  if (id === 'player-profile-modal' && typeof window._syncPlayerProfileForm === 'function') {
+    window._syncPlayerProfileForm();
+  } else if (id === 'create-team-modal' && typeof window._prepareCreateTeamModal === 'function') {
+    window._prepareCreateTeamModal();
+  }
+
+  modal.classList.add('active');
+  document.body.classList.add('modal-open');
+
+  const bodyEl = modal.querySelector('.modal-body');
+  if (bodyEl) bodyEl.scrollTop = 0;
+
+  requestAnimationFrame(() => {
+    const focusables = getModalFocusableElements(modal);
+    const target = focusables.find(el => !el.classList.contains('close-modal-btn')) || focusables[0] || modal;
+    if (target && typeof target.focus === 'function') {
+      target.focus({ preventScroll: true });
+    }
+  });
+}
+
+function closeModal(id) {
+  const targetId = id || getOpenModal()?.id;
+  if (!targetId) return;
+  const modal = document.getElementById(targetId);
+  if (!modal) return;
+  if (document.activeElement instanceof HTMLElement && modal.contains(document.activeElement)) {
+    document.activeElement.blur();
+  }
+  modal.classList.remove('active');
+
+  if (!getOpenModal()) {
+    document.body.classList.remove('modal-open');
+    const toRestore = _lastFocusedBeforeModal;
+    _lastFocusedBeforeModal = null;
+    if (toRestore && document.contains(toRestore) && typeof toRestore.focus === 'function') {
+      requestAnimationFrame(() => toRestore.focus({ preventScroll: true }));
+    }
+  }
+}
+
+function initModalAccessibility() {
+  document.addEventListener('keydown', (e) => {
+    const activeModal = getOpenModal();
+
+    if (e.key === 'Escape') {
+      if (activeModal) {
+        e.preventDefault();
+        closeModal(activeModal.id);
+        return;
+      }
+      const notifDropdown = document.getElementById('nav-notif-dropdown');
+      const notifBtn = document.getElementById('nav-notif-btn');
+      if (notifDropdown?.classList.contains('is-open')) {
+        notifDropdown.classList.remove('is-open');
+        if (notifBtn) {
+          notifBtn.setAttribute('aria-expanded', 'false');
+          notifBtn.focus({ preventScroll: true });
+        }
+        return;
+      }
+      const mobileNav = document.querySelector('.nav-links');
+      if (mobileNav?.classList.contains('is-mobile-open')) {
+        mobileNav.classList.remove('is-mobile-open');
+        document.getElementById('mobile-menu-btn')?.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      const drawer = document.getElementById('autofill-drawer');
+      const triggerBtn = document.getElementById('autofill-trigger-btn');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        drawer.classList.add('hidden');
+        if (triggerBtn) {
+          triggerBtn.setAttribute('aria-expanded', 'false');
+          triggerBtn.focus({ preventScroll: true });
+        }
+      }
+      return;
+    }
+
+    if (e.key === 'Tab' && activeModal) {
+      const focusables = getModalFocusableElements(activeModal);
+      if (!focusables.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !activeModal.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !activeModal.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
         }
       }
     }
   });
+}
+
+function initModals() {
+  initModalAccessibility();
+
+  document.getElementById('hero-create-team-btn')?.addEventListener('click', () => openModal('create-team-modal'));
+  document.getElementById('hero-edit-profile-btn')?.addEventListener('click', () => openModal('player-profile-modal'));
+  document.getElementById('myteams-create-btn')?.addEventListener('click', () => openModal('create-team-modal'));
+  document.getElementById('browse-create-btn')?.addEventListener('click', () => openModal('create-team-modal'));
+  document.getElementById('find-edit-profile-btn')?.addEventListener('click', () => openModal('player-profile-modal'));
+  document.getElementById('myteams-empty-create')?.addEventListener('click', () => openModal('create-team-modal'));
+  document.getElementById('myteams-empty-browse')?.addEventListener('click', () => { document.querySelector('[data-tab="browse"]')?.click(); });
+  document.getElementById('tp-manage-btn')?.addEventListener('click', () => clickTPTab('manage'));
+
+  document.getElementById('close-team-profile')?.addEventListener('click', () => closeModal('team-profile-modal'));
+  document.getElementById('tp-close-footer-btn')?.addEventListener('click', () => closeModal('team-profile-modal'));
+  document.getElementById('close-create-team')?.addEventListener('click', () => closeModal('create-team-modal'));
+  document.getElementById('close-player-profile')?.addEventListener('click', () => closeModal('player-profile-modal'));
+  document.getElementById('close-view-player')?.addEventListener('click', () => closeModal('view-player-modal'));
+  document.getElementById('vp-close-footer-btn')?.addEventListener('click', () => closeModal('view-player-modal'));
+
+  MODAL_IDS.forEach(id => {
+    const overlay = document.getElementById(id);
+    overlay?.addEventListener('click', e => {
+      if (e.target === overlay) closeModal(id);
+    });
+  });
+
+  const notifBtn = document.getElementById('nav-notif-btn');
+  const notifDropdown = document.getElementById('nav-notif-dropdown');
+  notifBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!notifDropdown) return;
+    const isOpen = notifDropdown.classList.contains('is-open');
+    notifDropdown.classList.toggle('is-open', !isOpen);
+    notifBtn.setAttribute('aria-expanded', String(!isOpen));
+    if (!isOpen) {
+      const user = JSON.parse(localStorage.getItem('squadlink_currentUser') || 'null');
+      if (user) {
+        const notifs = STORE.notifications;
+        notifs.forEach(n => { if (n.userId === user.id) n.read = true; });
+        STORE.notifications = notifs;
+        renderNotifications();
+      }
+    }
+  });
   document.addEventListener('click', (e) => {
-    const dropdown = document.getElementById('nav-notif-dropdown');
-    if (dropdown && !e.target.closest('.notifications-wrapper')) dropdown.style.display = 'none';
+    if (notifDropdown && !e.target.closest('.notifications-wrapper')) {
+      notifDropdown.classList.remove('is-open');
+      notifBtn?.setAttribute('aria-expanded', 'false');
+    }
   });
 }
 
@@ -1234,7 +2652,7 @@ function updateActiveFilterBadges(filters) {
   });
 
   if (clearAllLink) {
-    clearAllLink.style.display = chips.length > 0 ? 'inline-block' : 'none';
+    clearAllLink.classList.toggle('is-hidden', chips.length === 0);
   }
 
   if (chips.length === 0) {
@@ -1269,7 +2687,7 @@ function triggerCurrentFilters() {
   const filters = getCurrentBrowseFilters();
   const searchClear = document.getElementById('browse-search-clear');
   if (searchClear) {
-    searchClear.style.display = filters.search ? 'inline-flex' : 'none';
+    searchClear.classList.toggle('is-hidden', !filters.search);
   }
   updateActiveFilterBadges(filters);
   renderTeams(filters);
@@ -1319,11 +2737,12 @@ function initFilters() {
 }
 
 // ========== MOBILE NAV ==========
-document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+mobileMenuBtn?.addEventListener('click', () => {
   const nav = document.querySelector('.nav-links');
-  const open = nav.style.display === 'flex';
-  nav.style.display = open ? '' : 'flex';
-  if (!open) Object.assign(nav.style, { flexDirection:'column', position:'absolute', top:'100%', left:'0', right:'0', background:'rgba(13, 11, 18, .98)', padding:'20px', gap:'20px', borderTop:'1px solid rgba(229, 216, 184, .1)', zIndex:'999' });
+  if (!nav) return;
+  const open = nav.classList.toggle('is-mobile-open');
+  mobileMenuBtn.setAttribute('aria-expanded', String(open));
 });
 
 // ========== INIT ==========
@@ -1335,9 +2754,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initCreateTeam();
   initPlayerProfile();
   initFilters();
+  initFindTeammates();
+  initInvitesAndLeaderboard();
   initAutoFill();
   triggerCurrentFilters();
   renderMyTeams();
+  renderLeaderboard();
   renderPlayers();
   updateInviteBadge();
   renderNotifications();
@@ -1345,17 +2767,5 @@ document.addEventListener('DOMContentLoaded', () => {
   // Hero counters
   document.querySelectorAll('.th-stat-num').forEach(el => animCounter(el, parseInt(el.dataset.val)));
 
-  // Ripple on buttons
-  document.addEventListener('click', e => {
-    const btn = e.target.closest('.cta-btn');
-    if (!btn) return;
-    const rect = btn.getBoundingClientRect();
-    const rip = document.createElement('span');
-    Object.assign(rip.style, { position:'absolute', width:'8px', height:'8px', background:'rgba(255,255,255,.35)', borderRadius:'50%', left:(e.clientX-rect.left)+'px', top:(e.clientY-rect.top)+'px', transform:'translate(-50%,-50%) scale(0)', animation:'rippleEffect .6s ease-out', pointerEvents:'none' });
-    btn.style.overflow = 'hidden';
-    btn.appendChild(rip);
-    setTimeout(() => rip.remove(), 700);
-  });
-
-  console.log('Squadlink Teams Platform initialized ✅');
+  console.log('Squadlink Teams Platform initialized');
 });

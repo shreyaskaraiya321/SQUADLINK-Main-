@@ -38,7 +38,7 @@
             <a href="SL.html" class="logo nav-logo" aria-label="Squadlink Home">
                 <img src="squadlink_logo.png" alt="Squadlink" class="nav-logo-img">
             </a>
-            <nav class="nav-links">
+            <nav class="nav-links" id="primary-nav-links" aria-label="Primary Navigation">
                 <a href="SL.html" class="nav-link">Home</a>
                 <a href="tournaments.html" class="nav-link">Tournaments</a>
                 <a href="teams.html" class="nav-link active">Teams</a>
@@ -46,19 +46,19 @@
             </nav>
             <div class="nav-actions">
                 <div class="notifications-wrapper">
-                    <button id="nav-notif-btn" class="nav-notif-btn" aria-label="Notifications">
+                    <button type="button" id="nav-notif-btn" class="nav-notif-btn" aria-label="Notifications" aria-expanded="false" aria-controls="nav-notif-dropdown">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-                        <span id="nav-notif-badge" class="nav-notif-badge">0</span>
+                        <span id="nav-notif-badge" class="nav-notif-badge is-hidden">0</span>
                     </button>
-                    <div id="nav-notif-dropdown" class="nav-notif-dropdown">
+                    <div id="nav-notif-dropdown" class="nav-notif-dropdown" role="region" aria-label="Notifications">
                         <div class="nav-notif-dropdown-header">
                             <span>Notifications</span>
                         </div>
                         <div id="nav-notif-list" class="nav-notif-list"></div>
                     </div>
                 </div>
-                <button class="cta-btn join-btn" onclick="window.location.href='login.html'" id="nav-join-btn">Sign In</button>
-                <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu">
+                <button type="button" class="cta-btn join-btn" id="nav-join-btn">Sign In</button>
+                <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav-links">
                     <span></span><span></span><span></span>
                 </button>
             </div>
@@ -93,11 +93,11 @@
                 </div>
             </div>
             <div class="teams-hero-actions">
-                <button class="cta-btn primary-btn" id="hero-create-team-btn">
+                <button type="button" class="cta-btn primary-btn" id="hero-create-team-btn">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
                     Create Team
                 </button>
-                <button class="cta-btn secondary-btn" id="hero-edit-profile-btn">
+                <button type="button" class="cta-btn secondary-btn" id="hero-edit-profile-btn">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                     Edit Profile
                 </button>
@@ -111,28 +111,28 @@
 
             <!-- Tab Bar -->
             <div class="teams-tab-bar" role="tablist" aria-label="Teams Navigation">
-                <button class="teams-tab active" data-tab="browse" id="tab-browse" role="tab" aria-selected="true" aria-controls="tab-content-browse">
+                <button type="button" class="teams-tab active" data-tab="browse" id="tab-browse" role="tab" aria-selected="true" aria-controls="tab-content-browse">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
                     Browse Teams
                     <span class="tab-badge" id="tab-browse-badge">0</span>
                 </button>
-                <button class="teams-tab" data-tab="myteams" id="tab-myteams" role="tab" aria-selected="false" aria-controls="tab-content-myteams">
+                <button type="button" class="teams-tab" data-tab="myteams" id="tab-myteams" role="tab" aria-selected="false" aria-controls="tab-content-myteams">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
                     My Teams
                     <span class="tab-badge" id="tab-myteams-badge">0</span>
                 </button>
-                <button class="teams-tab" data-tab="find" id="tab-find" role="tab" aria-selected="false" aria-controls="tab-content-find">
+                <button type="button" class="teams-tab" data-tab="find" id="tab-find" role="tab" aria-selected="false" aria-controls="tab-content-find">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
                     Find Teammates
                 </button>
-                <button class="teams-tab" data-tab="leaderboard" id="tab-leaderboard" role="tab" aria-selected="false" aria-controls="tab-content-leaderboard">
+                <button type="button" class="teams-tab" data-tab="leaderboard" id="tab-leaderboard" role="tab" aria-selected="false" aria-controls="tab-content-leaderboard">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11V3H8v6H2v12h20V11h-6zm-6-6h4v14h-4V5zm-6 6h4v8H4v-8zm16 8h-4v-6h4v6z"/></svg>
                     Leaderboard
                 </button>
-                <button class="teams-tab" data-tab="invites" id="tab-invites" role="tab" aria-selected="false" aria-controls="tab-content-invites">
+                <button type="button" class="teams-tab" data-tab="invites" id="tab-invites" role="tab" aria-selected="false" aria-controls="tab-content-invites">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
                     Invites
-                    <span class="tab-badge tab-badge-alert" id="tab-invites-badge" style="display:none">0</span>
+                    <span class="tab-badge tab-badge-alert is-hidden" id="tab-invites-badge">0</span>
                 </button>
             </div>
 
@@ -142,8 +142,8 @@
                     <div class="browse-controls">
                         <div class="search-bar-wrap">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                            <input type="text" id="browse-search" placeholder="Search teams by name, game, region, or role…">
-                            <button type="button" class="search-clear-btn" id="browse-search-clear" aria-label="Clear search" style="display:none">✕</button>
+                            <input type="text" id="browse-search" placeholder="Search teams by name, game, region, or role…" aria-label="Search teams">
+                            <button type="button" class="search-clear-btn is-hidden" id="browse-search-clear" aria-label="Clear search">&times;</button>
                         </div>
                         <div class="browse-filters">
                             <select id="filter-game" class="filter-select" aria-label="Filter by Game">
@@ -191,27 +191,31 @@
                     <div class="browse-active-bar" id="browse-active-bar">
                         <span class="browse-count-label" id="browse-count-label">— squads found</span>
                         <div class="browse-active-chips" id="browse-active-chips"></div>
-                        <button type="button" class="browse-clear-all-link" id="browse-clear-all-link" style="display:none">Clear all filters</button>
+                        <button type="button" class="browse-clear-all-link is-hidden" id="browse-clear-all-link">Clear all filters</button>
                     </div>
                 </div>
 
                 <!-- Auto Fill Banner -->
                 <div class="autofill-banner" id="autofill-banner">
                     <div class="autofill-banner-inner">
-                        <div class="autofill-icon">🤖</div>
+                        <div class="autofill-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                        </div>
                         <div class="autofill-text">
                             <strong>AUTO TEAM FILL</strong>
-                            <span>Smart AI is ready to match you with teams needing your role!</span>
+                            <span>Match with recruiting teams aligned with your preferred role and region.</span>
                         </div>
-                        <button class="cta-btn primary-btn autofill-btn" id="autofill-trigger-btn">Find My Match</button>
+                        <button type="button" class="cta-btn primary-btn autofill-btn" id="autofill-trigger-btn" aria-expanded="false" aria-controls="autofill-drawer">Find My Match</button>
                     </div>
                 </div>
 
                 <!-- Auto Fill Results Drawer -->
-                <div class="autofill-drawer hidden" id="autofill-drawer">
+                <div class="autofill-drawer hidden" id="autofill-drawer" role="region" aria-label="Recommended Teams">
                     <div class="autofill-drawer-header">
-                        <h3>🎯 Best Teams For You</h3>
-                        <button class="drawer-close" id="autofill-drawer-close">✕</button>
+                        <h3>Recommended Squads</h3>
+                        <button type="button" class="drawer-close" id="autofill-drawer-close" aria-label="Close recommendations drawer">&times;</button>
                     </div>
                     <div class="autofill-results" id="autofill-results"></div>
                 </div>
@@ -220,48 +224,74 @@
                     <!-- Team cards injected here by JS -->
                 </div>
                 <div class="empty-state hidden" id="browse-empty">
-                    <div class="empty-icon">🏴</div>
+                    <div class="empty-state-icon-wrap" aria-hidden="true">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
                     <h3>No Teams Found</h3>
-                    <p>Try adjusting your filters or be the first to create one!</p>
-                    <button class="cta-btn primary-btn" id="browse-create-btn">Create First Team</button>
+                    <p>Try adjusting your search or filter criteria, or create a new squad.</p>
+                    <button type="button" class="cta-btn primary-btn" id="browse-create-btn">Create First Team</button>
                 </div>
             </div>
 
             <!-- ===== TAB: MY TEAMS ===== -->
             <div class="tab-content" id="tab-content-myteams" role="tabpanel" aria-labelledby="tab-myteams">
-                <div class="myteams-header">
+                <div class="section-header-bar myteams-header">
                     <div>
                         <h2 class="section-heading">Your Squads</h2>
-                        <p class="section-sub">Teams you lead or are a member of</p>
+                        <p class="section-sub">Manage teams you lead, review your roster role, or track squad performance</p>
                     </div>
-                    <button class="cta-btn primary-btn" id="myteams-create-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                        Create New Team
-                    </button>
+                    <div class="section-header-actions">
+                        <span class="browse-count-label" id="myteams-count-label">— squads</span>
+                        <button type="button" class="cta-btn primary-btn" id="myteams-create-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            <span>Create New Team</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="myteams-grid" id="myteams-grid">
                     <!-- injected by JS -->
                 </div>
                 <div class="empty-state hidden" id="myteams-empty">
-                    <div class="empty-icon">⚔️</div>
-                    <h3>No Squads Yet</h3>
-                    <p>Create a team or join one to get started!</p>
+                    <div class="empty-state-icon-wrap" aria-hidden="true">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <h3>No Squads Joined Yet</h3>
+                    <p>Explore recruiting squads in Browse Teams or create your own roster to compete.</p>
                     <div class="empty-actions">
-                        <button class="cta-btn primary-btn" id="myteams-empty-create">Create Team</button>
-                        <button class="cta-btn secondary-btn" id="myteams-empty-browse">Browse Teams</button>
+                        <button type="button" class="cta-btn primary-btn" id="myteams-empty-browse">Browse Teams</button>
+                        <button type="button" class="cta-btn secondary-btn" id="myteams-empty-create">Create Team</button>
                     </div>
                 </div>
             </div>
 
             <!-- ===== TAB: LEADERBOARD ===== -->
             <div class="tab-content" id="tab-content-leaderboard" role="tabpanel" aria-labelledby="tab-leaderboard">
-                <div class="myteams-header">
+                <div class="section-header-bar myteams-header">
                     <div>
                         <h2 class="section-heading">Weekly Leaderboard</h2>
-                        <p class="section-sub">Top squads this week ranked by XP</p>
+                        <p class="section-sub">Active squads ranked by weekly XP earned across matches and tournaments</p>
+                    </div>
+                    <div class="section-header-actions">
+                        <span class="browse-count-label" id="leaderboard-count-label">— squads ranked</span>
+                        <select id="leaderboard-filter-game" class="filter-select" aria-label="Filter leaderboard by game">
+                            <option value="">All Games</option>
+                            <option value="Valorant">Valorant</option>
+                            <option value="BGMI">BGMI</option>
+                            <option value="Free Fire">Free Fire</option>
+                            <option value="COD Mobile">COD Mobile</option>
+                            <option value="CS2">CS2</option>
+                        </select>
                     </div>
                 </div>
-                <div class="leaderboard-list" id="leaderboard-list">
+                <div class="leaderboard-wrap" id="leaderboard-list">
                     <!-- injected by JS -->
                 </div>
             </div>
@@ -269,23 +299,23 @@
             <!-- ===== TAB: FIND TEAMMATES ===== -->
             <div class="tab-content" id="tab-content-find" role="tabpanel" aria-labelledby="tab-find">
                 <div class="find-layout">
-                    <!-- Left: My Profile & Match Controls Sidebar -->
-                    <aside class="find-sidebar">
+                    <!-- Left Sidebar: Player Profile Summary & Match Filters -->
+                    <aside class="find-sidebar" aria-label="Your Profile and Match Filters">
                         <div class="my-profile-card" id="my-profile-card">
                             <div class="profile-card-header">
-                                <div class="profile-avatar" id="profile-avatar-display">A</div>
+                                <div class="profile-avatar" id="profile-avatar-display">G</div>
                                 <div class="profile-identity">
-                                    <div class="profile-username" id="profile-username-display">Anonymous</div>
+                                    <div class="profile-username" id="profile-username-display">Guest Player</div>
                                     <div class="profile-game-tag" id="profile-game-tag-display">Profile Incomplete</div>
                                 </div>
                             </div>
                             <div class="profile-completion-wrap">
                                 <div class="profile-completion-header">
                                     <span class="completion-label">Profile Status</span>
-                                    <span class="completion-val" id="profile-completion-val">Incomplete</span>
+                                    <span class="completion-val" id="profile-completion-val">Needs Setup</span>
                                 </div>
                                 <div class="profile-completion-track">
-                                    <div class="profile-completion-fill" id="profile-completion-fill" style="width: 25%;"></div>
+                                    <div class="profile-completion-fill" id="profile-completion-fill"></div>
                                 </div>
                             </div>
                             <div class="profile-stats-row" id="profile-stats-row">
@@ -293,18 +323,22 @@
                                     <span class="ps-val" id="ps-kd">—</span>
                                     <span class="ps-label">K/D</span>
                                 </div>
+                                <div class="profile-stat-divider"></div>
                                 <div class="profile-stat">
                                     <span class="ps-val" id="ps-wr">—</span>
                                     <span class="ps-label">Win %</span>
                                 </div>
+                                <div class="profile-stat-divider"></div>
                                 <div class="profile-stat">
                                     <span class="ps-val" id="ps-rank">—</span>
                                     <span class="ps-label">Rank</span>
                                 </div>
                             </div>
-                            <div class="profile-tags" id="profile-tags-display"></div>
-                            <button class="cta-btn secondary-btn full-width profile-edit-btn" id="find-edit-profile-btn">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <div class="profile-settings-summary" id="profile-settings-summary">
+                                <div class="profile-tags" id="profile-tags-display"></div>
+                            </div>
+                            <button type="button" class="cta-btn secondary-btn full-width profile-edit-btn" id="find-edit-profile-btn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 20h9"></path>
                                     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
                                 </svg>
@@ -312,66 +346,142 @@
                             </button>
                         </div>
 
-                        <div class="match-controls">
+                        <!-- Responsive Filter Drawer Trigger (<= 980px) -->
+                        <button type="button" class="find-mobile-filter-toggle" id="find-mobile-filter-toggle" aria-expanded="false" aria-controls="match-controls-panel">
+                            <span class="mft-left">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                                </svg>
+                                <span>Match Filters</span>
+                                <span class="mft-count-badge is-hidden" id="find-mobile-filter-count">0</span>
+                            </span>
+                            <svg class="mft-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+
+                        <!-- Match Filters Card -->
+                        <div class="match-controls" id="match-controls-panel">
                             <div class="match-controls-header">
                                 <h3 class="match-controls-title">Match Filters</h3>
-                                <button type="button" class="match-reset-link" id="match-reset-btn" title="Reset match filters">Reset</button>
+                                <button type="button" class="match-reset-link" id="match-reset-btn" title="Reset match filters">Reset Filters</button>
                             </div>
-                            <div class="match-filter-group">
-                                <label for="match-filter-game">Game</label>
-                                <select id="match-filter-game" class="filter-select">
-                                    <option value="">All Games</option>
-                                    <option value="Valorant">Valorant</option>
-                                    <option value="BGMI">BGMI</option>
-                                    <option value="Free Fire">Free Fire</option>
-                                    <option value="COD Mobile">COD Mobile</option>
-                                    <option value="CS2">CS2</option>
-                                </select>
+                            <div class="match-controls-body">
+                                <div class="match-filter-group">
+                                    <label for="match-filter-game">Game</label>
+                                    <select id="match-filter-game" class="filter-select">
+                                        <option value="">All Games</option>
+                                        <option value="Valorant">Valorant</option>
+                                        <option value="BGMI">BGMI</option>
+                                        <option value="Free Fire">Free Fire</option>
+                                        <option value="COD Mobile">COD Mobile</option>
+                                        <option value="CS2">CS2</option>
+                                    </select>
+                                </div>
+                                <div class="match-filter-group">
+                                    <label for="match-filter-region">Region</label>
+                                    <select id="match-filter-region" class="filter-select">
+                                        <option value="">All Regions</option>
+                                        <option value="Asia">Asia</option>
+                                        <option value="India">India</option>
+                                        <option value="SEA">SEA</option>
+                                        <option value="EU">EU</option>
+                                        <option value="NA">NA</option>
+                                    </select>
+                                </div>
+                                <div class="match-filter-group">
+                                    <label for="match-filter-rank">Competitive Rank</label>
+                                    <select id="match-filter-rank" class="filter-select">
+                                        <option value="">All Ranks</option>
+                                        <option value="Bronze">Bronze</option>
+                                        <option value="Silver">Silver</option>
+                                        <option value="Gold">Gold</option>
+                                        <option value="Platinum">Platinum</option>
+                                        <option value="Diamond">Diamond</option>
+                                        <option value="Immortal">Immortal</option>
+                                        <option value="Radiant">Radiant</option>
+                                        <option value="Ace">Ace (BGMI)</option>
+                                        <option value="Conqueror">Conqueror (BGMI)</option>
+                                    </select>
+                                </div>
+                                <div class="match-filter-group">
+                                    <label for="match-filter-role">Preferred Role</label>
+                                    <select id="match-filter-role" class="filter-select">
+                                        <option value="">All Roles</option>
+                                        <option value="IGL">IGL (In-Game Leader)</option>
+                                        <option value="Entry">Entry Fragger</option>
+                                        <option value="Support">Support</option>
+                                        <option value="Sniper">Sniper</option>
+                                        <option value="Lurker">Lurker</option>
+                                        <option value="Flex">Flex</option>
+                                    </select>
+                                </div>
+                                <div class="match-filter-group">
+                                    <label for="match-filter-playstyle">Playing Style</label>
+                                    <select id="match-filter-playstyle" class="filter-select">
+                                        <option value="">All Playstyles</option>
+                                        <option value="Aggressive">Aggressive</option>
+                                        <option value="Balanced">Balanced</option>
+                                        <option value="Defensive">Defensive</option>
+                                    </select>
+                                </div>
+                                <div class="match-filter-group">
+                                    <label for="match-filter-voice">Voice Chat Preference</label>
+                                    <select id="match-filter-voice" class="filter-select">
+                                        <option value="">Any Comms Preference</option>
+                                        <option value="yes">Voice Chat Available</option>
+                                        <option value="no">No Voice Chat</option>
+                                    </select>
+                                </div>
+                                <button type="button" class="cta-btn primary-btn full-width match-refresh-btn" id="refresh-matches-btn">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M23 4v6h-6"></path>
+                                        <path d="M1 20v-6h6"></path>
+                                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                    </svg>
+                                    <span>Refresh Matches</span>
+                                </button>
                             </div>
-                            <div class="match-filter-group">
-                                <label for="match-filter-region">Region</label>
-                                <select id="match-filter-region" class="filter-select">
-                                    <option value="">All Regions</option>
-                                    <option value="Asia">Asia</option>
-                                    <option value="India">India</option>
-                                    <option value="SEA">SEA</option>
-                                    <option value="EU">EU</option>
-                                    <option value="NA">NA</option>
-                                </select>
-                            </div>
-                            <div class="match-filter-group">
-                                <label for="match-filter-role">Role Needed</label>
-                                <select id="match-filter-role" class="filter-select">
-                                    <option value="">All Roles</option>
-                                    <option value="IGL">IGL (In-Game Leader)</option>
-                                    <option value="Entry">Entry Fragger</option>
-                                    <option value="Support">Support</option>
-                                    <option value="Sniper">Sniper</option>
-                                    <option value="Lurker">Lurker</option>
-                                    <option value="Flex">Flex</option>
-                                </select>
-                            </div>
-                            <button class="cta-btn primary-btn full-width match-refresh-btn" id="refresh-matches-btn">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M23 4v6h-6"></path>
-                                    <path d="M1 20v-6h6"></path>
-                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                                </svg>
-                                <span>Apply & Refresh</span>
-                            </button>
                         </div>
                     </aside>
 
-                    <!-- Right: Suggested Teammates Area -->
+                    <!-- Main Content: Search, Sort, Active Filters, Player Directory -->
                     <section class="find-main" aria-label="Suggested Teammates">
                         <div class="find-main-header">
                             <div>
                                 <h2 class="section-heading">Suggested Teammates</h2>
-                                <p class="find-main-sub">Verified players aligned with your competitive profile and filters</p>
+                                <p class="find-main-sub">Compatible players filtered by your game, region, role, and comms preferences</p>
                             </div>
-                            <span class="match-count-label" id="match-count-label">— players found</span>
                         </div>
-                        <div class="players-grid" id="players-grid">
+
+                        <div class="find-controls-wrapper">
+                            <div class="find-toolbar">
+                                <div class="search-bar-wrap find-search-wrap">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                                    <input type="text" id="find-player-search" placeholder="Search players by username, role, game, or region…" aria-label="Search teammates">
+                                    <button type="button" class="search-clear-btn is-hidden" id="find-search-clear" aria-label="Clear player search">&times;</button>
+                                </div>
+                                <div class="find-sort-wrap">
+                                    <label for="match-sort" class="find-sort-label">Sort</label>
+                                    <select id="match-sort" class="filter-select find-sort-select" aria-label="Sort suggested teammates">
+                                        <option value="score">Best Match</option>
+                                        <option value="online">Online First</option>
+                                        <option value="kd">Highest K/D</option>
+                                        <option value="winRate">Highest Win %</option>
+                                        <option value="rank">Highest Rank</option>
+                                        <option value="name">Username (A–Z)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="find-active-bar" id="find-active-bar">
+                                <span class="browse-count-label" id="match-count-label">— players found</span>
+                                <div class="browse-active-chips" id="find-active-chips"></div>
+                                <button type="button" class="browse-clear-all-link is-hidden" id="find-clear-all-link">Clear all filters</button>
+                            </div>
+                        </div>
+
+                        <div class="players-grid" id="players-grid" aria-live="polite">
                             <!-- Player cards injected by JS -->
                         </div>
                     </section>
@@ -383,30 +493,42 @@
                 <div class="invites-layout">
 
                     <div class="invites-section">
-                        <h2 class="section-heading">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                            Team Invites
-                        </h2>
+                        <div class="invites-section-header">
+                            <div>
+                                <h2 class="section-heading">Team Invitations</h2>
+                                <p class="section-sub">Respond to squad invitations or review previously handled invites</p>
+                            </div>
+                            <div class="invites-filter-group" id="invites-status-tabs" role="group" aria-label="Filter invitations by status">
+                                <button type="button" class="inv-filter-btn active" data-inv-status="all">All <span class="inv-filter-count" id="inv-count-all">0</span></button>
+                                <button type="button" class="inv-filter-btn" data-inv-status="pending">Pending <span class="inv-filter-count" id="inv-count-pending">0</span></button>
+                                <button type="button" class="inv-filter-btn" data-inv-status="accepted">Accepted <span class="inv-filter-count" id="inv-count-accepted">0</span></button>
+                                <button type="button" class="inv-filter-btn" data-inv-status="declined">Declined <span class="inv-filter-count" id="inv-count-declined">0</span></button>
+                            </div>
+                        </div>
                         <div id="invites-list">
                             <!-- Populated by JS -->
                         </div>
                     </div>
 
                     <div class="invites-section">
-                        <h2 class="section-heading">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-                            Join Requests Sent
-                        </h2>
+                        <div class="invites-section-header">
+                            <div>
+                                <h2 class="section-heading">Join Requests Sent</h2>
+                                <p class="section-sub">Applications submitted to recruiting squads</p>
+                            </div>
+                        </div>
                         <div id="requests-list">
                             <!-- Populated by JS -->
                         </div>
                     </div>
 
                     <div class="invites-section" id="incoming-requests-section">
-                        <h2 class="section-heading">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-                            Incoming Join Requests (Team Leaders)
-                        </h2>
+                        <div class="invites-section-header">
+                            <div>
+                                <h2 class="section-heading">Incoming Join Requests</h2>
+                                <p class="section-sub">Pending roster applications for teams you lead</p>
+                            </div>
+                        </div>
                         <div id="incoming-requests-list">
                             <!-- Populated by JS -->
                         </div>
@@ -423,7 +545,7 @@
         <div class="container">
             <div class="footer-content">
                 <a href="SL.html" class="footer-logo">
-                    <img src="squadlink_logo.png" alt="Squadlink" style="height: 60px; width: auto; object-fit: contain;">
+                    <img src="squadlink_logo.png" alt="Squadlink" class="footer-logo-img">
                 </a>
                 <p class="copyright">© 2025 Squadlink. All rights reserved.</p>
             </div>
@@ -432,31 +554,32 @@
 
     <!-- ===================== MODALS ===================== -->
 
-    <!-- 1. TEAM PROFILE MODAL -->
-    <div class="modal-overlay" id="team-profile-modal">
-        <div class="modal-content team-profile-modal-content">
-            <button class="close-modal-btn" id="close-team-profile">✕</button>
-
-            <!-- Team Banner / Hero -->
+    <!-- 1. TEAM DETAILS MODAL -->
+    <div class="modal-overlay" id="team-profile-modal" role="dialog" aria-modal="true" aria-labelledby="tp-name" tabindex="-1">
+        <div class="modal-content modal-shell team-profile-modal-content">
+            <!-- Fixed Header -->
             <div class="tp-hero" id="tp-hero">
-                <div class="tp-hero-bg" id="tp-hero-bg"></div>
+                <button type="button" class="close-modal-btn" id="close-team-profile" aria-label="Close team details">&times;</button>
                 <div class="tp-hero-info">
-                    <div class="tp-logo" id="tp-logo">🎮</div>
+                    <div class="tp-logo" id="tp-logo"><span class="team-initials">SL</span></div>
                     <div class="tp-meta">
                         <h2 class="tp-name" id="tp-name">Team Name</h2>
                         <div class="tp-game-region">
                             <span class="tp-game" id="tp-game">—</span>
                             <span class="tp-sep">·</span>
                             <span class="tp-region" id="tp-region">—</span>
+                            <span class="tp-sep">·</span>
+                            <span id="tp-member-count">— players</span>
                         </div>
                         <div class="tp-privacy-rank">
+                            <span class="recruitment-badge recruiting" id="tp-recruit-badge">Recruiting</span>
                             <span class="rank-badge" id="tp-rank-badge">—</span>
                             <span class="privacy-badge" id="tp-privacy-badge">PUBLIC</span>
                             <span class="level-badge" id="tp-level-badge">LVL 1</span>
                         </div>
                         <div class="tp-xp-bar">
                             <div class="tp-xp-header">
-                                <span>XP progress</span>
+                                <span>Squad XP Progress</span>
                                 <span id="tp-xp-text">0 / 100</span>
                             </div>
                             <div class="tp-xp-track">
@@ -464,13 +587,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="tp-leader-actions" id="tp-leader-actions">
-                        <button class="cta-btn secondary-btn tp-manage-btn" id="tp-manage-btn">⚙️ Manage Team</button>
+                    <div class="tp-leader-actions is-hidden" id="tp-leader-actions">
+                        <button type="button" class="cta-btn secondary-btn tp-manage-btn" id="tp-manage-btn">Manage Team</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Team Stats Bar -->
+            <!-- Match Statistics Strip -->
             <div class="tp-stats-bar">
                 <div class="tp-stat-item">
                     <span class="tp-stat-val" id="tps-matches">0</span>
@@ -493,295 +616,485 @@
                 </div>
             </div>
 
-            <!-- Tabs inside modal -->
-            <div class="tp-tabs">
-                <button class="tp-tab" data-tptab="roster">Roster</button>
-                <button class="tp-tab" data-tptab="activity">Activity</button>
-                <button class="tp-tab" data-tptab="achievements">Achievements</button>
-                <button class="tp-tab" data-tptab="history">Match History</button>
-                <button class="tp-tab" data-tptab="manage" id="tp-manage-tab">Manage</button>
+            <!-- Modal Navigation Tabs -->
+            <div class="tp-tabs" role="tablist" aria-label="Team Details Sections">
+                <button type="button" class="tp-tab active" data-tptab="roster" role="tab" aria-selected="true">Overview &amp; Roster</button>
+                <button type="button" class="tp-tab" data-tptab="activity" role="tab" aria-selected="false">Activity</button>
+                <button type="button" class="tp-tab" data-tptab="achievements" role="tab" aria-selected="false">Achievements</button>
+                <button type="button" class="tp-tab" data-tptab="history" role="tab" aria-selected="false">Match History</button>
+                <button type="button" class="tp-tab is-hidden" data-tptab="manage" id="tp-manage-tab" role="tab" aria-selected="false">Manage</button>
             </div>
 
-            <!-- Roster Tab -->
-            <div class="tp-tab-content active" id="tptab-roster">
-                <div class="tp-description" id="tp-description">—</div>
-                <h4 class="tp-section-title">Roster</h4>
-                <div class="tp-roster" id="tp-roster"></div>
-                <div class="tp-required-roles" id="tp-required-roles-section">
-                    <h4 class="tp-section-title">Open Slots</h4>
-                    <div class="tp-roles-list" id="tp-roles-list"></div>
-                </div>
-            </div>
-
-            <!-- Activity Tab -->
-            <div class="tp-tab-content" id="tptab-activity">
-                <div class="activity-feed-list" id="tp-activity-feed"></div>
-                <div class="empty-state hidden" id="tp-activity-empty">
-                    <div class="empty-icon">📡</div>
-                    <h3>Silence</h3>
-                    <p>No activity recorded yet!</p>
-                </div>
-            </div>
-
-            <!-- Achievements Tab -->
-            <div class="tp-tab-content" id="tptab-achievements">
-                <div class="achievements-grid" id="tp-achievements-grid"></div>
-                <div class="empty-state hidden" id="tp-achievements-empty">
-                    <div class="empty-icon"><svg class="action-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10M5 4h14v4a7 7 0 0 1-14 0V4z"></path></svg></div>
-                    <h3>No Achievements Yet</h3>
-                    <p>Keep playing to earn badges!</p>
-                </div>
-            </div>
-
-            <!-- Match History Tab -->
-            <div class="tp-tab-content" id="tptab-history">
-                <div class="match-history-list" id="tp-match-history"></div>
-                <div class="empty-state hidden" id="tp-history-empty">
-                    <div class="empty-icon"><svg class="filter-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path></svg></div>
-                    <h3>No Matches Yet</h3>
-                    <p>Play your first match to see history here!</p>
-                </div>
-            </div>
-
-            <!-- Manage Tab (leader only) -->
-            <div class="tp-tab-content" id="tptab-manage">
-                <div class="manage-section">
-                    <h4 class="tp-section-title">Invite Players</h4>
-                    <div class="invite-search-bar">
-                        <input type="text" id="invite-search-input" placeholder="Search player by username…">
-                        <button class="cta-btn primary-btn" id="invite-search-btn">Search</button>
+            <!-- Scrollable Modal Body -->
+            <div class="modal-body tp-scroll-body">
+                <!-- Overview, Roster & Recruitment Tab -->
+                <div class="tp-tab-content active" id="tptab-roster">
+                    <div class="tp-block">
+                        <h4 class="tp-section-title">Team Overview</h4>
+                        <div class="tp-description" id="tp-description">—</div>
+                        <div class="tp-overview-grid" id="tp-overview-grid"></div>
                     </div>
-                    <div class="invite-search-results" id="invite-search-results"></div>
-                </div>
-                <div class="manage-section">
-                    <h4 class="tp-section-title">Team Settings</h4>
-                    <div class="manage-actions">
-                        <button class="cta-btn secondary-btn manage-action-btn manage-xp-btn" id="tp-manual-match-btn">➕ Log Match (+15 XP)</button>
-                        <button class="cta-btn secondary-btn manage-action-btn manage-xp-btn" id="tp-manual-win-btn"><svg class="action-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10M5 4h14v4a7 7 0 0 1-14 0V4z"></path></svg> Log Win (+30 XP)</button>
-                        <div class="manage-divider"></div>
-                        <button class="cta-btn secondary-btn manage-action-btn" id="tp-sim-match-btn">⚔️ Simulate Match Win</button>
-                        <button class="cta-btn secondary-btn manage-action-btn" id="tp-sim-tournament-btn"><svg class="action-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10M5 4h14v4a7 7 0 0 1-14 0V4z"></path></svg> Simulate Tournament</button>
+
+                    <div class="tp-block">
+                        <h4 class="tp-section-title">Active Roster</h4>
+                        <div class="tp-roster" id="tp-roster"></div>
+                    </div>
+
+                    <div class="tp-block tp-required-roles" id="tp-required-roles-section">
+                        <h4 class="tp-section-title">Recruitment Open Roles</h4>
+                        <div class="tp-roles-list" id="tp-roles-list"></div>
                     </div>
                 </div>
+
+                <!-- Activity Tab -->
+                <div class="tp-tab-content" id="tptab-activity">
+                    <div class="activity-feed-list" id="tp-activity-feed"></div>
+                    <div class="empty-state hidden" id="tp-activity-empty">
+                        <div class="empty-state-icon-wrap" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        </div>
+                        <h3>No Activity Recorded</h3>
+                        <p>Squad milestones and updates will appear here.</p>
+                    </div>
+                </div>
+
+                <!-- Achievements Tab -->
+                <div class="tp-tab-content" id="tptab-achievements">
+                    <div class="achievements-grid" id="tp-achievements-grid"></div>
+                    <div class="empty-state hidden" id="tp-achievements-empty">
+                        <div class="empty-state-icon-wrap" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10M5 4h14v4a7 7 0 0 1-14 0V4z"></path></svg>
+                        </div>
+                        <h3>No Achievements Yet</h3>
+                        <p>Compete in matches and tournaments to unlock squad accolades.</p>
+                    </div>
+                </div>
+
+                <!-- Match History Tab -->
+                <div class="tp-tab-content" id="tptab-history">
+                    <div class="match-history-list" id="tp-match-history"></div>
+                    <div class="empty-state hidden" id="tp-history-empty">
+                        <div class="empty-state-icon-wrap" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 12h4M8 10v4"></path></svg>
+                        </div>
+                        <h3>No Match History Yet</h3>
+                        <p>Completed squad matches will be logged here.</p>
+                    </div>
+                </div>
+
+                <!-- Manage Tab (leader only) -->
+                <div class="tp-tab-content" id="tptab-manage">
+                    <div class="manage-section">
+                        <h4 class="tp-section-title">Invite Players</h4>
+                        <div class="invite-search-bar">
+                            <input type="text" id="invite-search-input" placeholder="Search player by username…" aria-label="Search player by username">
+                            <button type="button" class="cta-btn primary-btn" id="invite-search-btn">Search</button>
+                        </div>
+                        <div class="invite-search-results" id="invite-search-results"></div>
+                    </div>
+                    <div class="manage-section">
+                        <h4 class="tp-section-title">Squad Match &amp; XP Controls</h4>
+                        <div class="manage-actions">
+                            <button type="button" class="cta-btn secondary-btn manage-action-btn manage-xp-btn" id="tp-manual-match-btn">Log Match (+15 XP)</button>
+                            <button type="button" class="cta-btn secondary-btn manage-action-btn manage-xp-btn" id="tp-manual-win-btn">Log Win (+30 XP)</button>
+                            <div class="manage-divider"></div>
+                            <button type="button" class="cta-btn secondary-btn manage-action-btn" id="tp-sim-match-btn">Simulate Match Win</button>
+                            <button type="button" class="cta-btn secondary-btn manage-action-btn" id="tp-sim-tournament-btn">Simulate Tournament</button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Join/Leave Action -->
-            <div class="tp-footer-actions" id="tp-footer-actions">
-                <button class="cta-btn primary-btn full-width" id="tp-join-btn">⚔️ Request to Join</button>
+            <!-- Sticky Modal Footer Actions -->
+            <div class="modal-footer tp-footer-actions" id="tp-footer-actions">
+                <button type="button" class="cta-btn secondary-btn" id="tp-close-footer-btn">Close</button>
+                <button type="button" class="cta-btn primary-btn" id="tp-join-btn">Request to Join</button>
+                <button type="button" class="cta-btn danger-outline-btn is-hidden" id="tp-leave-footer-btn">Leave Team</button>
             </div>
         </div>
     </div>
 
     <!-- 2. CREATE TEAM MODAL -->
-    <div class="modal-overlay" id="create-team-modal">
-        <div class="modal-content create-team-modal-content">
-            <button class="close-modal-btn" id="close-create-team">✕</button>
-            <h2 class="modal-title">Create <span class="accent-orange">Team</span></h2>
-            <p class="modal-desc">Forge your squad. Fill in the details below.</p>
-
-            <form id="create-team-form" class="cyber-form">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="ct-name">Team Name *</label>
-                        <input type="text" id="ct-name" required placeholder="e.g. Neon Predators">
-                    </div>
-                    <div class="form-group">
-                        <label for="ct-game">Game *</label>
-                        <select id="ct-game" required class="cyber-select">
-                            <option value="">Select Game</option>
-                            <option value="Valorant">Valorant</option>
-                            <option value="BGMI">BGMI</option>
-                            <option value="Free Fire">Free Fire</option>
-                            <option value="COD Mobile">COD Mobile</option>
-                            <option value="CS2">CS2</option>
-                        </select>
-                    </div>
+    <div class="modal-overlay" id="create-team-modal" role="dialog" aria-modal="true" aria-labelledby="ct-modal-title" tabindex="-1">
+        <div class="modal-content modal-shell create-team-modal-content">
+            <div class="modal-header">
+                <div class="modal-header-text">
+                    <h2 class="modal-title" id="ct-modal-title">Create <span class="accent-orange">Team</span></h2>
+                    <p class="modal-desc">Configure your squad identity, competitive settings, and recruitment preferences.</p>
                 </div>
+                <button type="button" class="close-modal-btn" id="close-create-team" aria-label="Close create team modal">&times;</button>
+            </div>
 
-                <div class="form-group logo-upload-group">
-                    <label>Team Logo</label>
-                    <div class="logo-upload-area" id="logo-upload-area">
-                        <div class="logo-preview" id="logo-preview">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.3"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-                            <span>Click or drag to upload logo</span>
+            <form id="create-team-form" class="modal-form-shell" novalidate>
+                <div class="modal-body cyber-form">
+                    <!-- Section 1: Squad Identity -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3 class="form-section-title">Squad Identity</h3>
+                            <span class="form-section-note">* Required fields</span>
                         </div>
-                        <input type="file" id="ct-logo" accept="image/*" style="display:none">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="label-row">
+                                    <label for="ct-name">Team Name <span class="req-star" aria-hidden="true">*</span></label>
+                                    <span class="char-counter" id="ct-name-count">0 / 32</span>
+                                </div>
+                                <input type="text" id="ct-name" required maxlength="32" placeholder="e.g. Neon Predators" aria-describedby="ct-name-error">
+                                <span class="field-error-msg" id="ct-name-error" role="alert"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="ct-game">Game <span class="req-star" aria-hidden="true">*</span></label>
+                                <select id="ct-game" required class="cyber-select" aria-describedby="ct-game-error">
+                                    <option value="">Select Game</option>
+                                    <option value="Valorant">Valorant</option>
+                                    <option value="BGMI">BGMI</option>
+                                    <option value="Free Fire">Free Fire</option>
+                                    <option value="COD Mobile">COD Mobile</option>
+                                    <option value="CS2">CS2</option>
+                                </select>
+                                <span class="field-error-msg" id="ct-game-error" role="alert"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group logo-upload-group">
+                            <div class="label-row">
+                                <label for="ct-logo">Team Logo</label>
+                                <span class="field-hint">PNG, JPG, WEBP up to 2MB</span>
+                            </div>
+                            <div class="logo-upload-area" id="logo-upload-area" tabindex="0" role="button" aria-label="Upload team logo">
+                                <div class="logo-preview" id="logo-preview">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                    <span>Click or drag an image file here</span>
+                                </div>
+                                <input type="file" id="ct-logo" accept="image/*" class="sr-only-input">
+                            </div>
+                            <div class="logo-upload-controls is-hidden" id="ct-logo-controls">
+                                <button type="button" class="cta-btn secondary-btn btn-xs" id="ct-logo-change-btn">Change Logo</button>
+                                <button type="button" class="cta-btn danger-outline-btn btn-xs" id="ct-logo-remove-btn">Remove Logo</button>
+                            </div>
+                            <span class="field-error-msg" id="ct-logo-error" role="alert"></span>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Region & Competitive Rank -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3 class="form-section-title">Region &amp; Competitive Tier</h3>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ct-region">Region</label>
+                                <select id="ct-region" class="cyber-select">
+                                    <option value="Asia">Asia</option>
+                                    <option value="India">India</option>
+                                    <option value="SEA">SEA</option>
+                                    <option value="EU">EU</option>
+                                    <option value="NA">NA</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ct-rank">Competitive Rank</label>
+                                <select id="ct-rank" class="cyber-select">
+                                    <option value="Any">Any Rank</option>
+                                    <option value="Bronze+">Bronze+</option>
+                                    <option value="Silver+">Silver+</option>
+                                    <option value="Gold+">Gold+</option>
+                                    <option value="Platinum+">Platinum+</option>
+                                    <option value="Diamond+">Diamond+</option>
+                                    <option value="Immortal+">Immortal+</option>
+                                    <option value="Conqueror">Conqueror Only</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Recruitment & Preferred Roles -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3 class="form-section-title">Recruitment &amp; Roles</h3>
+                        </div>
+                        <div class="form-group">
+                            <label>Recruitment Status</label>
+                            <div class="privacy-toggle" role="group" aria-label="Recruitment status">
+                                <button type="button" class="privacy-btn active" data-recruit="open" id="ct-recruit-open">Open to Recruits</button>
+                                <button type="button" class="privacy-btn" data-recruit="closed" id="ct-recruit-closed">Roster Closed</button>
+                            </div>
+                        </div>
+                        <div class="form-group" id="ct-roles-group">
+                            <label>Preferred Roles Needed (multi-select)</label>
+                            <div class="role-chips" id="role-chips">
+                                <button type="button" class="role-chip" data-role="IGL">IGL</button>
+                                <button type="button" class="role-chip" data-role="Entry">Entry Fragger</button>
+                                <button type="button" class="role-chip" data-role="Support">Support</button>
+                                <button type="button" class="role-chip" data-role="Sniper">Sniper / AWPer</button>
+                                <button type="button" class="role-chip" data-role="Lurker">Lurker</button>
+                                <button type="button" class="role-chip" data-role="Flex">Flex</button>
+                                <button type="button" class="role-chip" data-role="Coach">Coach</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Description & Privacy -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3 class="form-section-title">Description &amp; Privacy</h3>
+                        </div>
+                        <div class="form-group">
+                            <div class="label-row">
+                                <label for="ct-desc">Team Description</label>
+                                <span class="char-counter" id="ct-desc-count">0 / 240</span>
+                            </div>
+                            <textarea id="ct-desc" class="cyber-textarea" maxlength="240" placeholder="Describe your team schedule, goals, and expectations…" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Privacy Settings</label>
+                            <div class="privacy-toggle" role="group" aria-label="Team privacy">
+                                <button type="button" class="privacy-btn active" data-privacy="public" id="privacy-public">Public (Open Directory)</button>
+                                <button type="button" class="privacy-btn" data-privacy="private" id="privacy-private">Private (Invite Only)</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="ct-desc">Description</label>
-                    <textarea id="ct-desc" class="cyber-textarea" placeholder="Tell players about your team, goals, and playstyle…" rows="3"></textarea>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="ct-rank">Rank Requirement</label>
-                        <select id="ct-rank" class="cyber-select">
-                            <option value="Any">Any Rank</option>
-                            <option value="Bronze+">Bronze+</option>
-                            <option value="Silver+">Silver+</option>
-                            <option value="Gold+">Gold+</option>
-                            <option value="Platinum+">Platinum+</option>
-                            <option value="Diamond+">Diamond+</option>
-                            <option value="Immortal+">Immortal+</option>
-                            <option value="Conqueror">Conqueror Only</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="ct-region">Region</label>
-                        <select id="ct-region" class="cyber-select">
-                            <option value="Asia">Asia</option>
-                            <option value="India">India</option>
-                            <option value="SEA">SEA</option>
-                            <option value="EU">EU</option>
-                            <option value="NA">NA</option>
-                        </select>
+                <div class="modal-footer">
+                    <span class="modal-footer-note">Saved locally in your session</span>
+                    <div class="modal-footer-actions">
+                        <button type="button" class="cta-btn secondary-btn" id="ct-cancel-btn">Cancel</button>
+                        <button type="submit" class="cta-btn primary-btn" id="ct-submit-btn">Create Team</button>
                     </div>
                 </div>
-
-                <div class="form-group">
-                    <label>Required Roles (multi-select)</label>
-                    <div class="role-chips" id="role-chips">
-                        <button type="button" class="role-chip" data-role="IGL">IGL</button>
-                        <button type="button" class="role-chip" data-role="Entry">Entry Fragger</button>
-                        <button type="button" class="role-chip" data-role="Support">Support</button>
-                        <button type="button" class="role-chip" data-role="Sniper">Sniper / AWPer</button>
-                        <button type="button" class="role-chip" data-role="Lurker">Lurker</button>
-                        <button type="button" class="role-chip" data-role="Flex">Flex</button>
-                        <button type="button" class="role-chip" data-role="Coach">Coach</button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Team Privacy</label>
-                    <div class="privacy-toggle">
-                        <button type="button" class="privacy-btn active" data-privacy="public" id="privacy-public">🌐 Public</button>
-                        <button type="button" class="privacy-btn" data-privacy="private" id="privacy-private">🔒 Private</button>
-                    </div>
-                </div>
-
-                <button type="submit" class="cta-btn primary-btn full-width modal-submit-btn">⚔️ Forge Team</button>
             </form>
         </div>
     </div>
 
-    <!-- 3. PLAYER PROFILE MODAL -->
-    <div class="modal-overlay" id="player-profile-modal">
-        <div class="modal-content player-profile-modal-content">
-            <button class="close-modal-btn" id="close-player-profile">✕</button>
-            <h2 class="modal-title">Player <span class="accent-cyan">Profile</span></h2>
-            <p class="modal-desc">Set up your profile to get better team matches.</p>
-
-            <form id="player-profile-form" class="cyber-form">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="pp-game">Primary Game *</label>
-                        <select id="pp-game" class="cyber-select" required>
-                            <option value="">Select Game</option>
-                            <option value="Valorant">Valorant</option>
-                            <option value="BGMI">BGMI</option>
-                            <option value="Free Fire">Free Fire</option>
-                            <option value="COD Mobile">COD Mobile</option>
-                            <option value="CS2">CS2</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="pp-rank">Rank</label>
-                        <select id="pp-rank" class="cyber-select">
-                            <option value="">Select Rank</option>
-                            <option value="Bronze">Bronze</option>
-                            <option value="Silver">Silver</option>
-                            <option value="Gold">Gold</option>
-                            <option value="Platinum">Platinum</option>
-                            <option value="Diamond">Diamond</option>
-                            <option value="Immortal">Immortal</option>
-                            <option value="Radiant">Radiant</option>
-                            <option value="Ace">Ace (BGMI)</option>
-                            <option value="Conqueror">Conqueror (BGMI)</option>
-                        </select>
-                    </div>
+    <!-- 3. EDIT PLAYER PROFILE MODAL -->
+    <div class="modal-overlay" id="player-profile-modal" role="dialog" aria-modal="true" aria-labelledby="pp-modal-title" tabindex="-1">
+        <div class="modal-content modal-shell player-profile-modal-content">
+            <div class="modal-header">
+                <div class="modal-header-text">
+                    <h2 class="modal-title" id="pp-modal-title">Edit <span class="accent-cyan">Player Profile</span></h2>
+                    <p class="modal-desc">Distinguish your personal identity from your competitive gaming preferences.</p>
                 </div>
+                <button type="button" class="close-modal-btn" id="close-player-profile" aria-label="Close edit profile modal">&times;</button>
+            </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="pp-role">Primary Role</label>
-                        <select id="pp-role" class="cyber-select">
-                            <option value="">Select Role</option>
-                            <option value="IGL">IGL</option>
-                            <option value="Entry">Entry Fragger</option>
-                            <option value="Support">Support</option>
-                            <option value="Sniper">Sniper / AWPer</option>
-                            <option value="Lurker">Lurker</option>
-                            <option value="Flex">Flex</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="pp-playstyle">Playstyle</label>
-                        <select id="pp-playstyle" class="cyber-select">
-                            <option value="Aggressive">Aggressive</option>
-                            <option value="Defensive">Defensive</option>
-                            <option value="Balanced">Balanced</option>
-                        </select>
-                    </div>
-                </div>
+            <form id="player-profile-form" class="modal-form-shell" novalidate>
+                <div class="modal-body cyber-form">
+                    <!-- Personal Identity & Avatar Management -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3 class="form-section-title">Personal Info &amp; Avatar</h3>
+                            <span class="form-section-badge">Account Identity</span>
+                        </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="pp-region">Region</label>
-                        <select id="pp-region" class="cyber-select">
-                            <option value="India">India</option>
-                            <option value="Asia">Asia</option>
-                            <option value="SEA">SEA</option>
-                            <option value="EU">EU</option>
-                            <option value="NA">NA</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="pp-language">Language</label>
-                        <select id="pp-language" class="cyber-select">
-                            <option value="Hindi">Hindi</option>
-                            <option value="English">English</option>
-                            <option value="Tamil">Tamil</option>
-                            <option value="Telugu">Telugu</option>
-                            <option value="Bengali">Bengali</option>
-                        </select>
-                    </div>
-                </div>
+                        <div class="pp-avatar-row">
+                            <div class="pp-avatar-preview" id="pp-avatar-preview"><span class="team-initials">GP</span></div>
+                            <div class="pp-avatar-info">
+                                <div class="pp-avatar-actions">
+                                    <button type="button" class="cta-btn secondary-btn btn-xs" id="pp-avatar-upload-btn">Upload Avatar</button>
+                                    <button type="button" class="cta-btn danger-outline-btn btn-xs is-hidden" id="pp-avatar-remove-btn">Remove</button>
+                                    <input type="file" id="pp-avatar-input" accept="image/*" class="sr-only-input">
+                                </div>
+                                <span class="field-hint">PNG or JPG, up to 2MB. Updates your local profile preview.</span>
+                                <span class="field-error-msg" id="pp-avatar-error" role="alert"></span>
+                            </div>
+                        </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="pp-playtime">Preferred Play Time</label>
-                        <select id="pp-playtime" class="cyber-select">
-                            <option value="Morning">Morning (6am-12pm)</option>
-                            <option value="Afternoon">Afternoon (12pm-6pm)</option>
-                            <option value="Evening">Evening (6pm-12am)</option>
-                            <option value="Night">Night (12am-6am)</option>
-                            <option value="Flexible">Flexible / Any</option>
-                        </select>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="label-row">
+                                    <label for="pp-displayname">Display Name</label>
+                                    <span class="char-counter" id="pp-name-count">0 / 24</span>
+                                </div>
+                                <input type="text" id="pp-displayname" maxlength="24" placeholder="Your operative handle">
+                                <span class="field-hint" id="pp-account-notice"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="pp-language">Preferred Language</label>
+                                <select id="pp-language" class="cyber-select">
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="English">English</option>
+                                    <option value="Tamil">Tamil</option>
+                                    <option value="Telugu">Telugu</option>
+                                    <option value="Bengali">Bengali</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Voice Chat</label>
-                        <div class="privacy-toggle">
-                            <button type="button" class="privacy-btn active" data-vc="yes" id="vc-yes">🎙️ Yes</button>
-                            <button type="button" class="privacy-btn" data-vc="no" id="vc-no">🔇 No</button>
+
+                    <!-- Gaming Identity & Game Preferences -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3 class="form-section-title">Gaming Preferences &amp; Roles</h3>
+                            <span class="form-section-badge">Matchmaking</span>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pp-game">Primary Game <span class="req-star" aria-hidden="true">*</span></label>
+                                <select id="pp-game" class="cyber-select" required aria-describedby="pp-game-error">
+                                    <option value="">Select Game</option>
+                                    <option value="Valorant">Valorant</option>
+                                    <option value="BGMI">BGMI</option>
+                                    <option value="Free Fire">Free Fire</option>
+                                    <option value="COD Mobile">COD Mobile</option>
+                                    <option value="CS2">CS2</option>
+                                </select>
+                                <span class="field-error-msg" id="pp-game-error" role="alert"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="pp-role">Preferred Role</label>
+                                <select id="pp-role" class="cyber-select">
+                                    <option value="">Select Role</option>
+                                    <option value="IGL">IGL</option>
+                                    <option value="Entry">Entry Fragger</option>
+                                    <option value="Support">Support</option>
+                                    <option value="Sniper">Sniper / AWPer</option>
+                                    <option value="Lurker">Lurker</option>
+                                    <option value="Flex">Flex</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pp-playstyle">Playstyle</label>
+                                <select id="pp-playstyle" class="cyber-select">
+                                    <option value="Aggressive">Aggressive</option>
+                                    <option value="Defensive">Defensive</option>
+                                    <option value="Balanced">Balanced</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Voice Chat</label>
+                                <div class="privacy-toggle" role="group" aria-label="Voice chat preference">
+                                    <button type="button" class="privacy-btn active" data-vc="yes" id="vc-yes">Yes (Mic)</button>
+                                    <button type="button" class="privacy-btn" data-vc="no" id="vc-no">No Voice</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Competitive Information -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3 class="form-section-title">Competitive Statistics</h3>
+                        </div>
+                        <div class="form-row form-row-3">
+                            <div class="form-group">
+                                <label for="pp-rank">Competitive Rank</label>
+                                <select id="pp-rank" class="cyber-select">
+                                    <option value="">Select Rank</option>
+                                    <option value="Bronze">Bronze</option>
+                                    <option value="Silver">Silver</option>
+                                    <option value="Gold">Gold</option>
+                                    <option value="Platinum">Platinum</option>
+                                    <option value="Diamond">Diamond</option>
+                                    <option value="Immortal">Immortal</option>
+                                    <option value="Radiant">Radiant</option>
+                                    <option value="Ace">Ace (BGMI)</option>
+                                    <option value="Conqueror">Conqueror (BGMI)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pp-kd">K/D Ratio</label>
+                                <input type="number" id="pp-kd" step="0.1" min="0" max="20" placeholder="e.g. 1.8" aria-describedby="pp-kd-error">
+                                <span class="field-error-msg" id="pp-kd-error" role="alert"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="pp-winrate">Win Rate (%)</label>
+                                <input type="number" id="pp-winrate" min="0" max="100" placeholder="e.g. 62" aria-describedby="pp-winrate-error">
+                                <span class="field-error-msg" id="pp-winrate-error" role="alert"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Region & Availability -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h3 class="form-section-title">Region &amp; Availability</h3>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pp-region">Server Region</label>
+                                <select id="pp-region" class="cyber-select">
+                                    <option value="India">India</option>
+                                    <option value="Asia">Asia</option>
+                                    <option value="SEA">SEA</option>
+                                    <option value="EU">EU</option>
+                                    <option value="NA">NA</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pp-playtime">Preferred Play Time</label>
+                                <select id="pp-playtime" class="cyber-select">
+                                    <option value="Morning">Morning (6am-12pm)</option>
+                                    <option value="Afternoon">Afternoon (12pm-6pm)</option>
+                                    <option value="Evening">Evening (6pm-12am)</option>
+                                    <option value="Night">Night (12am-6am)</option>
+                                    <option value="Flexible">Flexible / Any</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="pp-kd">K/D Ratio</label>
-                        <input type="number" id="pp-kd" step="0.1" min="0" max="20" placeholder="e.g. 1.8">
+                <div class="modal-footer">
+                    <span class="modal-footer-note">Used locally for teammate matching</span>
+                    <div class="modal-footer-actions">
+                        <button type="button" class="cta-btn secondary-btn" id="pp-cancel-btn">Cancel</button>
+                        <button type="submit" class="cta-btn primary-btn" id="pp-submit-btn">Save Profile</button>
                     </div>
-                    <div class="form-group">
-                        <label for="pp-winrate">Win Rate (%)</label>
-                        <input type="number" id="pp-winrate" min="0" max="100" placeholder="e.g. 62">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. VIEW PLAYER PROFILE MODAL -->
+    <div class="modal-overlay" id="view-player-modal" role="dialog" aria-modal="true" aria-labelledby="vp-username" tabindex="-1">
+        <div class="modal-content modal-shell view-player-modal-content">
+            <div class="modal-header vp-modal-header">
+                <div class="vp-header">
+                    <div class="vp-avatar" id="vp-avatar">SL</div>
+                    <div class="vp-identity">
+                        <div class="vp-name-row">
+                            <h2 class="vp-username" id="vp-username">Player</h2>
+                            <span class="vp-status-badge is-hidden" id="vp-status-badge">Online</span>
+                        </div>
+                        <div class="vp-sub" id="vp-sub">Game · Role</div>
+                    </div>
+                </div>
+                <button type="button" class="close-modal-btn" id="close-view-player" aria-label="Close player profile">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="vp-stats-grid">
+                    <div class="vp-stat-box">
+                        <span class="vp-stat-val" id="vp-kd">—</span>
+                        <span class="vp-stat-label">K/D Ratio</span>
+                    </div>
+                    <div class="vp-stat-box">
+                        <span class="vp-stat-val" id="vp-wr">—</span>
+                        <span class="vp-stat-label">Win Rate</span>
+                    </div>
+                    <div class="vp-stat-box">
+                        <span class="vp-stat-val" id="vp-rank">—</span>
+                        <span class="vp-stat-label">Rank</span>
                     </div>
                 </div>
 
-                <button type="submit" class="cta-btn primary-btn full-width modal-submit-btn">💾 Save Profile</button>
-            </form>
+                <div class="vp-details-list" id="vp-details-list"></div>
+
+                <div class="vp-team-select-wrap is-hidden" id="vp-team-select-wrap">
+                    <label for="vp-team-select">Invite to Squad</label>
+                    <select id="vp-team-select" class="cyber-select"></select>
+                </div>
+            </div>
+
+            <div class="modal-footer vp-footer">
+                <button type="button" class="cta-btn secondary-btn" id="vp-close-footer-btn">Close</button>
+                <button type="button" class="cta-btn primary-btn" id="vp-invite-btn">Send Invite</button>
+            </div>
         </div>
     </div>
 
